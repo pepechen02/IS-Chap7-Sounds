@@ -1,982 +1,925 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grade 5 IS Chapter 7: Sounds — 即時對答互動測驗</title>
-  <style>
-    :root {
-      --bg: #eef2ff;
-      --bg2: #f0f9ff;
-      --card: #ffffff;
-      --primary: #4f46e5;
-      --primary-light: #e0e7ff;
-      --accent: #0ea5e9;
-      --success: #059669;
-      --success-bg: #d1fae5;
-      --danger: #e11d48;
-      --danger-bg: #ffe4e6;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 10px 25px -10px rgba(79, 70, 229, 0.16);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sounds Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+  /* Layout: one centred column styled like a lab notebook page. Particle-dot masthead, white answer cards, cyan progress. */
+  :root{
+    --bg:#E9F2F8;
+    --card:#FFFFFF;
+    --ink:#10283C;
+    --muted:#54697B;
+    --line:#CFDDE8;
+    --soft:#DDE9F2;
+    --accent:#22C3D6;
+    --accent-ink:#0B2233;
+    --accent-soft:#D3F4F8;
+    --accent-text:#0A6270;
+    --primary:#0F6FB5;
+    --primary-ink:#FFFFFF;
+    --primary-soft:#DCEBF8;
+    --good:#14805A;
+    --good-soft:#DDF3EA;
+    --bad:#BC3A3A;
+    --bad-soft:#FBE4E2;
+    --part:#0A6270;
+    --part-soft:#D3F4F8;
+    --grid:rgba(15,111,181,.16);
+    --particle:#E0388A;
+    --f-display:'Bricolage Grotesque','Noto Sans TC',system-ui,sans-serif;
+    --f-body:'Figtree','Noto Sans TC',system-ui,-apple-system,sans-serif;
+    --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+    --bg:#0B161F;
+    --card:#13222D;
+    --ink:#E8F1F8;
+    --muted:#9BB0C0;
+    --line:#243746;
+    --soft:#1A2E3B;
+    --accent:#3DD6E8;
+    --accent-ink:#07202B;
+    --accent-soft:#123743;
+    --accent-text:#7BE7F2;
+    --primary:#6CB8F0;
+    --primary-ink:#0B161F;
+    --primary-soft:#17334A;
+    --good:#47D9A5;
+    --good-soft:#12362B;
+    --bad:#FF8F8A;
+    --bad-soft:#3E1B1B;
+    --part:#7BE7F2;
+    --part-soft:#123743;
+    --grid:rgba(108,184,240,.18);
+    --particle:#FF7BB8;
+      color-scheme:dark;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
-    }
-    .hero {
-      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-      color: #fff;
-      padding: 28px 20px 34px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .hero h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.01em; }
-    .hero p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
-    .hud {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
-    }
-    .hud-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: var(--text);
-    }
-    .badge.ok { background: var(--success-bg); color: var(--success); }
-    .badge.bad { background: var(--danger-bg); color: var(--danger); }
-    .badge.prog { background: var(--primary-light); color: var(--primary); }
-    .progress-track {
-      max-width: 960px;
-      margin: 8px auto 0;
-      height: 7px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
-      transition: width 0.3s ease;
-    }
-    main {
-      max-width: 960px;
-      margin: 22px auto 60px;
-      padding: 0 16px;
-    }
-    .concept-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .concept-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      box-shadow: var(--shadow);
-    }
-    .concept-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--primary-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .concept-card h3 { margin: 0 0 4px; font-size: 0.96rem; color: var(--primary); }
-    .concept-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .reset-btn {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .reset-btn:hover { background: #f8fafc; }
-    .q-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    .q-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-      transition: transform 0.15s ease, border-color 0.2s ease;
-    }
-    .q-card.is-correct { border-color: var(--success); }
-    .q-card.is-wrong { border-color: var(--danger); }
-    .q-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .q-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .q-svg-wrap {
-      width: 48px;
-      height: 40px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .q-text {
-      font-size: 1.04rem;
-      font-weight: 700;
-      margin: 0 0 14px;
-      color: var(--text);
-    }
-    .options {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .opt-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      cursor: pointer;
-      font-size: 0.94rem;
-      transition: all 0.15s ease;
-    }
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: #eef2ff;
-      transform: translateY(-1px);
-    }
-    .opt-btn.correct {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #064e3b;
-      font-weight: 700;
-    }
-    .opt-btn.wrong {
-      border-color: var(--danger);
-      background: var(--danger-bg);
-      color: #881337;
-    }
-    .opt-btn.dimmed {
-      opacity: 0.58;
-    }
-    .opt-key {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #f1f5f9;
-      font-weight: 700;
-      font-size: 0.82rem;
-      flex-shrink: 0;
-    }
-    .opt-btn.correct .opt-key { background: var(--success); color: #fff; }
-    .opt-btn.wrong .opt-key { background: var(--danger); color: #fff; }
-    .feedback {
-      margin-top: 14px;
-      padding: 12px 15px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      display: none;
-    }
-    .feedback.show { display: block; }
-    .feedback.ok { background: var(--success-bg); color: #064e3b; border: 1px solid #a7f3d0; }
-    .feedback.bad { background: var(--danger-bg); color: #881337; border: 1px solid #fecdd3; }
-    .fb-title { font-weight: 800; margin-bottom: 4px; }
-    .exp-en, .exp-zh { margin-top: 4px; }
-    .summary-banner {
-      display: none;
-      margin-top: 24px;
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-      color: #fff;
-      border-radius: 18px;
-      padding: 24px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-    .summary-banner.show { display: block; }
-    .summary-score { font-size: 2.3rem; font-weight: 900; }
-  </style>
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B161F;
+    --card:#13222D;
+    --ink:#E8F1F8;
+    --muted:#9BB0C0;
+    --line:#243746;
+    --soft:#1A2E3B;
+    --accent:#3DD6E8;
+    --accent-ink:#07202B;
+    --accent-soft:#123743;
+    --accent-text:#7BE7F2;
+    --primary:#6CB8F0;
+    --primary-ink:#0B161F;
+    --primary-soft:#17334A;
+    --good:#47D9A5;
+    --good-soft:#12362B;
+    --bad:#FF8F8A;
+    --bad-soft:#3E1B1B;
+    --part:#7BE7F2;
+    --part-soft:#123743;
+    --grid:rgba(108,184,240,.18);
+    --particle:#FF7BB8;
+    color-scheme:dark;
+  }
+
+  body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0;
+       padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+       padding-block:0 40px;-webkit-text-size-adjust:100%}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+  #root{max-width:760px;margin:0 auto}
+  button{font-family:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .rise{animation:rise .22s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .bob{animation:bob 2.6s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.rise,.bob{animation:none}*{transition:none!important}}
+
+  /* particle-dot masthead (replaces the blueprint grid) */
+  .blueprint{background-color:var(--card);
+    background-image:radial-gradient(circle,var(--grid) 2.2px,transparent 2.8px);
+    background-size:24px 24px}
+  .diagbox{width:100%;max-width:260px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+  .diagbox svg,.pdiag{display:block;width:100%;height:auto;background:var(--soft)}
+  .pdiag{border-radius:10px}
+  /* Key Points page */
+  .nt h2{font-family:var(--f-display);font-weight:800;font-size:20px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+  .nt h2:first-child{margin-top:0}
+  .nt h3{font-family:var(--f-display);font-weight:800;font-size:16px;margin:0 0 6px}
+  .nt .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;font-size:15px;line-height:1.65}
+  .nt .ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:10px 0}
+  .nt .ngrid .box{margin:0}
+  .nt ul,.nt ol{margin:6px 0;padding-left:20px}
+  .nt ul{list-style:disc}.nt ol{list-style:decimal}
+  .nt b.k{color:var(--accent-text);font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.02em}
+  .nt .zh{display:block;color:var(--muted);font-size:.92em;margin-top:4px}
+  .nt .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .nt table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+  .nt td,.nt th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .nt th{background:var(--primary-soft);color:var(--primary);font-family:var(--f-mono);font-size:12px;letter-spacing:.04em}
+  .nt tr:last-child td{border-bottom:0}
+  .nt .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600;margin-top:8px}
+  .nt .flow .st{background:var(--primary);color:var(--primary-ink);border-radius:10px;padding:4px 12px}
+  .nt .flow small{color:var(--muted);font-weight:500;font-size:12px}
+
+</style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <svg width="72" height="44" viewBox="0 0 72 44" fill="none" aria-hidden="true">
-        <path d="M4 22H12L18 8L26 36L34 12L42 32L50 16L56 26L60 22H68" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <h1>Grade 5 IS Chapter 7: Sounds</h1>
-      <p>點選答案立即對答案並顯示中英雙語課文解析（共 34 題）</p>
-    </div>
-  </header>
+<div id="root"></div>
 
-  <div class="hud">
-    <div class="hud-inner">
-      <div class="badges">
-        <span class="badge prog" id="progBadge">進度：0 / 34</span>
-        <span class="badge ok" id="okBadge">答對：0</span>
-        <span class="badge bad" id="badBadge">答錯：0</span>
-      </div>
-      <span class="badge" id="timerBadge">00:00</span>
-    </div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  </div>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: {
+      bg:'var(--bg)', card:'var(--card)', ink:'var(--ink)', muted:'var(--muted)', line:'var(--line)', soft:'var(--soft)',
+      accent:'var(--accent)', accentink:'var(--accent-ink)', accentsoft:'var(--accent-soft)', accenttext:'var(--accent-text)',
+      primary:'var(--primary)', primaryink:'var(--primary-ink)', primarysoft:'var(--primary-soft)',
+      good:'var(--good)', goodsoft:'var(--good-soft)', bad:'var(--bad)', badsoft:'var(--bad-soft)',
+      part:'var(--part)', partsoft:'var(--part-soft)'
+    },
+    fontFamily: { display:['var(--f-display)'], mono:['var(--f-mono)'] }
+  } } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
 
-  <main>
-    <section class="concept-grid">
-      <div class="concept-card">
-        <div class="concept-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M2 12H5L8 4L12 20L16 8L19 12H22" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div>
-          <h3>Vibration &amp; Media 振動與介質</h3>
-          <p>固體傳聲最快；水中速度超過空氣 4 倍；真空無粒子無法傳聲。</p>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ===== DATA: Chapter 7 Sounds ===== */
+/* [word, 中文, definition, example] */
+var V7=[
+['decibel','分貝（dB）','a unit used to measure the volume of sounds','e.g. a sound of 90 dB is loud'],
+['high-pitched','高音調的','a sound produced when an object vibrates quickly','e.g. the shortest bar of a xylophone'],
+['low-pitched','低音調的','a sound produced when an object vibrates slowly','e.g. the longest bar of a xylophone'],
+['pitch','音調','the amount of highness or lowness of a sound','e.g. the high and low notes of a musical instrument'],
+['sound meter','噪音計（分貝計）','an instrument that measures the volume of a sound','e.g. checking whether the noise around you is higher than 85 dB'],
+['vibrate','振動','move back and forth','e.g. the prongs of a tuning fork when it is hit'],
+['volume','音量','the amount of loudness or quietness of a sound','e.g. knocking gently gives a quiet sound; knocking hard gives a loud sound']
+];
+var VB=[
+['prongs','（音叉的）叉齒','the two long, pointed parts of a tuning fork that vibrate when it is hit','e.g. the prongs of a tuning fork vibrate and make a sound'],
+['gently','輕輕地','in a soft and careful way, without using much strength','e.g. knock very gently on the table'],
+['through','穿過、經由','from one end or side to the other, or along the inside of something','e.g. vibrations travel through the wooden table to your ear'],
+['instrument','樂器','an object used to make music','e.g. a xylophone, a clarinet and a violin'],
+['notes','音符、音','musical sounds of particular pitches','e.g. an instrument can play high notes and low notes'],
+['mouthpiece','吹口','the part of a wind instrument that the musician blows into','e.g. a clarinet makes a sound when blown into the mouthpiece'],
+['tube','管子','a long, hollow, round pipe','e.g. opening or closing holes changes the length of the tube inside a clarinet'],
+['bow','琴弓','a long stick with hairs that is rubbed across the strings of a violin','e.g. the musician rubs the bow across the strings'],
+['depends','取決於','is decided or controlled by something else','e.g. pitch depends on the speed of the vibrations'],
+['strength','力量、強度','how strong a force is','e.g. volume depends on the strength of the vibrations']
+];
+function mask(e,w){return e.split(new RegExp(w,"ig")).join("___");}
+function gen(list,mode,offs){return list.map(function(w,i){var n=list.length,all=[w].concat(offs.map(function(o){return list[(i+o)%n];}));
+ var ex='答案是 '+w[0]+'（'+w[1]+'）：'+w[2]+'。'+w[3]+'。';
+ if(mode==="d")return ['b','Which definition matches “'+w[0]+'”?',all.map(function(x){return x[2];}),w[0]+'（'+w[1]+'）：'+w[2]+'。'+w[3]+'。'];
+ if(mode==="z")return ['b','Which English word means “'+w[1]+'”?',all.map(function(x){return x[0];}),ex];
+ if(mode==="e")return ['a','Which word does this example show? “'+mask(w[3],w[0])+'”',all.map(function(x){return x[0];}),ex];
+ return ['b','Which word matches this definition: “'+w[2]+'”?',all.map(function(x){return x[0];}),ex];});}
+function mk(r){return {lv:r[0],q:r[1],opts:r[2],ex:r[3],a:r[4]||0,dg:r[5]||null};}
+function T(s,t,ex,lv){return [lv||'b','True or False: '+s,['True','False'],ex,t?0:1];}
+var Q={};
+Q.A1=gen(V7,"d",[1,3,5]).concat(gen(V7,"w",[2,4,6]),gen(V7,"e",[1,3,5]),gen(V7,"z",[2,4,6])).map(mk);
+Q.A2=gen(VB,"w",[1,4,7]).concat(gen(VB,"z",[2,5,8]),gen(VB,"e",[3,6,9])).map(mk);
+Q.A3=[
+['b','Sounds are made when objects ___.',['vibrate','stay still','get hot','get wet'],'聲音是物體振動（vibrate）時產生的。'],
+['a','A tuning fork is hit. Which sequence correctly explains how you hear the sound?',['The prongs vibrate → the air particles around them vibrate → the vibration travels through the air to your ear','The air particles vibrate → the prongs vibrate → the sound reaches your ear without vibration','The sound leaves the prongs → the air stays still → the sound reaches your ear','The prongs stay still → the air vibrates → the sound reaches your ear'],'叉齒先振動，使周圍空氣粒子振動，振動經空氣傳到耳朵。'],
+['a','Put these in order: P — the vibration travels through the air to your ear. Q — the air particles around the object vibrate. R — an object vibrates.',['R, Q, P','P, Q, R','Q, R, P','R, P, Q'],'物體振動（R）→ 周圍空氣粒子振動（Q）→ 振動傳到耳朵（P）。'],
+['a','Which object is NOT making a sound at this moment?',['A ruler held still and flat on a table','A rubber band that has just been plucked','A tuning fork that has just been hit','A table that is being knocked'],'沒有振動就沒有聲音；被撥動、敲擊的物體都在振動。'],
+['a','Thinking cap: why do you hear a sound when you knock on the table?',['The table vibrates and the vibrations travel to your ear','The table gives off light','The table stays still but makes air cold','The knock makes the air stop moving'],'敲桌子使桌子振動，振動傳到耳朵。'],
+['a','You hit a tuning fork and then touch the prongs with your fingers. The sound stops. What is the best explanation?',['Touching the prongs stops them from vibrating','The prongs become warm','The air particles disappear','The fork becomes louder'],'聲音來自振動；用手按住叉齒，振動停止，聲音就停止。'],
+['b','In a tuning fork, which parts vibrate when it is hit?',['The prongs','The handle only','The table only','The air only'],'敲擊音叉時，叉齒（prongs）振動。'],
+['a','The vibration of an object makes ___ vibrate.',['the air particles around it','the objects far away','the colour of the air','the light'],'物體振動帶動周圍空氣粒子振動。'],
+['a','Ruler instrument: when you pluck the free end, what do you observe and why?',['The ruler vibrates and makes a sound','The ruler stays still and makes a sound','The ruler makes a light','The ruler shrinks'],'撥動尺的一端，它會振動並發出聲音。'],
+['a','Which of these is the best definition of “vibrate”?',['Move back and forth','Move in one straight line only','Stay in one place without moving','Move around in circles only'],'vibrate＝來回移動。'],
+['a','Fill in the blanks: Sound is produced when an object ___. The ___ through the air causes the sound to travel to your ear.',['vibrates; vibration','melts; vibration','stops; wind','freezes; heat'],'物體振動產生聲音，振動經空氣傳到耳朵。'],
+['a','Check Your Learning: how are sounds produced?',['Sounds are produced when objects vibrate','Sounds are produced when objects are heated','Sounds are produced when objects are coloured','Sounds are produced when objects are still'],'sounds are produced when objects vibrate.'],
+T('Sound can be produced without vibration.',false,'練習卷：錯誤，沒有振動就沒有聲音。'),
+['a','A plucked ruler makes a sound, then it stops vibrating. What happens to the sound?',['The sound stops','The sound becomes louder','The sound becomes higher-pitched','The sound stays the same'],'振動停止，聲音就停止。']
+].map(mk);
+Q.A4=[
+['b','Sound is able to travel through ___.',['solids, liquids and gases','solids only','gases only','liquids only'],'聲音可以在固體、液體和氣體中傳播。'],
+['a','You put one ear on a wooden table and a classmate knocks very gently on the other side. Why can you hear the knock?',['The vibrations travel through the wooden table to your ear','The table makes the knock louder by itself','Air is not needed and nothing travels','The knock goes around the room'],'振動經木桌（固體）傳到耳朵。'],
+['a','Why can sounds travel well through water?',['The particles are close together and can quickly pass on the vibrations from one particle to the next','The particles are far apart and move freely','The particles stop vibrating','Water has no particles'],'水中粒子靠得很近，能很快把振動傳給下一個粒子。'],
+['a','How fast does sound travel in water compared with air?',['Over four times faster','About the same speed','Slower','Exactly twice as fast'],'聲音在水中比在空氣中快四倍以上。'],
+['a','Which statement explains why sound travels faster in water than in air?',['Water particles are much closer together so vibrations are passed on more quickly','Air particles are closer together than water particles','There are no particles in water','Water makes the sound louder'],'粒子越靠近，振動傳遞越快。'],
+['a','Which situation shows sound travelling through a liquid?',['A swimmer hearing sounds under water','A classmate knocking on a wooden table','Hearing a bell ringing in the room','Hearing a bird singing outside'],'泳者在水中聽到聲音，是聲音通過液體。'],
+['a','Which row correctly matches how sound travels?',['Wooden table – solid; pool water – liquid; air – gas','Wooden table – liquid; pool water – gas; air – solid','Wooden table – gas; pool water – solid; air – liquid','Wooden table – solid; pool water – gas; air – liquid'],'木桌固體、水液體、空氣氣體。'],
+['a','Sound can reach your ears through solids, liquids and gases because ___.',['the vibrations can travel through different materials','only air can vibrate','only solids can vibrate','sound does not need to vibrate'],'聲音（振動）能經各種物質傳到耳朵。'],
+T('Sound travels more slowly in water than in air.',false,'水中更快（四倍以上）。'),
+T('Sound can travel through different states of matter.',true,'練習卷：正確。','a')
+].map(mk);
+Q.A5=[
+['b','What is the risk in the ruler instrument activity?',['The ruler might hit your hand and injure you or your classmates','The ruler might catch fire','The ruler might melt','The ruler might make you cold'],'尺如果沒有按住，可能打到手而受傷。'],
+['a','How can the risk in the ruler activity be minimised?',['Hold one end of the ruler firmly on the table','Pluck it as hard as possible','Hold the ruler by the free end','Let a classmate hold the free end'],'牢牢按住尺的一端。'],
+['a','Which sentence describes a way to MINIMISE a risk (not just the risk)?',['Hold one end of the ruler firmly on the table so it cannot hit anyone','The ruler might hit your hand','The ruler is made of plastic','The ruler is 30 cm long'],'minimise＝想辦法降低風險。'],
+['a','In the rubber band activity, what is the sensible way to use the pair of scissors?',['Be careful and consider the safety of yourself and others','Run with it to save time','Pass it by the sharp end','Wave it to attract attention'],'小心使用剪刀，並顧及自己和別人的安全。'],
+['a','In the table activity, why should the classmate knock very gently?',['A loud knock close to your ear could hurt your ears','A gentle knock does not make a vibration','Gentle knocking makes the wood hot','So the table does not make any sound'],'靠近耳朵，用力敲很大聲，可能傷害聽力。'],
+['a','Which is an example of doing practical work safely?',['Reading the safety advice and handling equipment carefully','Using equipment without checking how','Ignoring the teacher’s safety advice','Playing with the equipment'],'安全做實驗要先了解風險，並小心使用器材。'],
+['a','Sounds higher than 85 dB can be damaging to your ears. What is a sensible action?',['Avoid listening to very loud sounds for a long time','Play loud sounds close to your ears','Ignore the sound meter reading','Increase the volume to check'],'超過 85 dB 的聲音會損害聽力。'],
+['a','Which skill is practised when you hold the ruler firmly before plucking it?',['Doing practical work safely','Making predictions','Taking measurements accurately','Drawing a table'],'固定尺的一端是為了安全。'],
+['a','Which pair correctly matches a risk with a way to minimise it?',['Ruler may hit hand – hold one end firmly on the table','Scissors may cut – wave them about','Loud noise may hurt ears – turn the sound up','Rubber band may snap – stretch it as far as possible'],'風險與降低風險的方法要配對正確。']
+].map(mk);
+Q.B1=[
+['b','The pitch of a sound depends on the ___ of the vibrations.',['speed','strength','colour','weight'],'音調取決於振動的快慢。'],
+['a','An object vibrates quickly. What type of sound does it make?',['A high-pitched sound','A low-pitched sound','A silent sound','A quiet sound'],'振動快 → 高音調。'],
+['a','An object vibrates slowly. What type of sound does it make?',['A low-pitched sound','A high-pitched sound','A loud sound','No sound'],'振動慢 → 低音調。'],
+['a','A rubber band is stretched tightly and plucked. Which statement is correct?',['It vibrates faster and makes a higher-pitched sound','It vibrates slower and makes a higher-pitched sound','It vibrates faster and makes a lower-pitched sound','It vibrates slower and makes a lower-pitched sound'],'拉得緊的橡皮筋振動較快，音調較高。'],
+['a','Fill in the blanks: The pitch of a sound depends on how ___ or slow an object ___.',['fast; vibrates','loud; vibrates','quiet; moves','strong; vibrates'],'音調取決於物體振動多快或多慢。'],
+['a','Four objects vibrate 200, 80, 350 and 120 times in one second. Which makes the LOWEST pitch?',['The one that vibrates 80 times','The one that vibrates 200 times','The one that vibrates 350 times','The one that vibrates 120 times'],'振動次數越少，振動越慢，音調越低。'],
+['a','Put the sounds from the lowest to the highest pitch: P (200 vibrations/s), Q (80), R (350), S (120).',['Q, S, P, R','R, P, S, Q','Q, P, S, R','S, Q, R, P'],'由慢到快：Q(80) → S(120) → P(200) → R(350)。'],
+['a','Some sounds made by bats are too high-pitched for humans to hear. What does this suggest?',['The vibrations producing the sound are very fast','The vibrations are very slow','The sound is very quiet','The sound does not vibrate'],'音調極高，代表振動極快。'],
+['b','Pitch is ___.',['the amount of highness or lowness of a sound','the amount of loudness of a sound','a unit used to measure volume','an instrument for measuring sound'],'pitch＝音調的高低。'],
+T('The pitch of a sound depends on how strongly an object vibrates.',false,'強度決定音量；快慢決定音調。','a'),
+['a','A student says: “A high-pitched sound is a loud sound.” What is wrong with this?',['Pitch is highness or lowness; loudness is volume','Pitch and loudness mean the same','High-pitched sounds are always quiet','Loud sounds always have a low pitch'],'音調（pitch）和音量（volume）是不同的特性。'],
+['a','Which pair is correctly matched?',['Quick vibration – high-pitched','Quick vibration – low-pitched','Slow vibration – high-pitched','Strong vibration – high-pitched'],'振動快＝高音調。'],
+['a','Thinking cap: how can a musical instrument play different notes?',['By changing the speed of the vibrations','By making it hotter','By changing its colour','By making it heavier only'],'改變振動快慢就能發出不同的音。'],
+['a','Which change would make a plucked rubber band produce a HIGHER pitch?',['Stretching it more tightly','Plucking it more gently','Plucking it harder','Holding it more loosely'],'拉得更緊，振動更快，音調更高。'],
+['a','Which change would NOT change the pitch of a plucked rubber band?',['Plucking it harder','Stretching it more tightly','Stretching it more loosely','Making it vibrate more slowly'],'撥得更用力改變的是音量，不是音調。']
+].map(mk);
+Q.B2=[
+['b','What does the shortest bar of a xylophone produce when hit?',['A high-pitched sound','A low-pitched sound','No sound','A quiet sound'],'最短的條振動快，音調高。'],
+['a','Why does the longest bar of a xylophone make a low-pitched sound?',['It vibrates slowly when hit','It vibrates quickly when hit','It does not vibrate','It is hit more gently'],'最長的條振動慢，所以音調低。'],
+['a','In a xylophone picture, the bar on the left is the longest and the bar on the right is the shortest. Which is correct?',['Left end: low; right end: high','Left end: high; right end: low','Both ends: high','Both ends: low'],'長條低音、短條高音。'],
+['b','How does a clarinet make a sound?',['The musician blows into the mouthpiece','The musician rubs a bow across it','The musician hits bars with sticks','The musician plucks rubber bands'],'吹進吹口（mouthpiece）。'],
+['a','How does a clarinet player change the pitch of the sound?',['By opening or closing the holes on the sides, which changes the length of the tube inside','By changing the colour of the tube','By pressing a string with a finger','By hitting a bar'],'開閉側孔改變管內長度，音調就改變。'],
+['b','How does a violin make a sound?',['The musician rubs the bow across the strings','The musician blows into the mouthpiece','The musician hits bars with a stick','The musician plucks a ruler'],'用琴弓拉過琴弦。'],
+['a','On a violin, pressing down on a string with a finger raises the pitch because it ___.',['shortens the part of the string that vibrates','lengthens the part of the string that vibrates','stops the string from vibrating at all','makes the bow longer'],'按弦使振動的部分縮短，音調升高。'],
+['a','A violinist lifts her finger off the string. The vibrating part of the string becomes longer. What happens to the pitch?',['It becomes lower','It becomes higher','It stays the same','The sound stops'],'與按弦相反：振動部分變長，音調變低。'],
+['a','What do the clarinet and the violin have in common when changing pitch?',['Both change the length of the part that vibrates','Both change the colour of the instrument','Both are hit with sticks','Both use rubber bands'],'都是改變振動部分的長度。'],
+['a','Which row correctly matches each instrument with how its pitch changes?',['Xylophone – bars of different lengths; clarinet – holes change tube length; violin – finger shortens string','Xylophone – holes change tube length; clarinet – bars of different lengths; violin – finger shortens string','Xylophone – finger shortens string; clarinet – bars of different lengths; violin – holes change tube length','Xylophone – blowing harder; clarinet – hitting harder; violin – pressing harder'],'木琴靠長度不同的音條；單簧管靠開閉孔；小提琴靠按弦。'],
+T('Music is a mixture of sounds at different pitches which musicians use to make a melody.',true,'Science at Work 的描述。','a'),
+['a','A musician wants a violin string to make a higher-pitched sound. Which action should she take?',['Press the string so the vibrating part is shorter','Press the string so the vibrating part is longer','Rub the bow harder only','Stop moving the bow'],'縮短振動的弦長度，音調升高。']
+].map(mk);
+Q.B3=[
+['b','The volume of a sound refers to ___.',['how quiet or loud the sound is','how high or low the sound is','how fast the sound travels','how many instruments play'],'音量＝聲音的大小聲。'],
+['a','The volume of a sound depends on the ___ of the vibrations.',['strength','speed','colour','number only'],'音量取決於振動的強度。'],
+['a','You knock gently on a door. What happens to the particles and to the sound?',['The particles vibrate lightly, the vibrations are small and the sound is quiet','The particles vibrate strongly and the sound is loud','The particles stop vibrating and there is no sound','The particles vibrate quickly and the sound is high-pitched'],'輕敲 → 粒子輕輕振動，振動小，聲音小。'],
+['a','You knock harder on the door. Why is the sound louder?',['The particles vibrate more strongly','The particles vibrate more slowly','The door becomes shorter','The air becomes colder'],'用力敲 → 粒子振動更強 → 聲音更大。'],
+['a','A student plucks a rubber band harder each time. Which conclusion is correct?',['The harder the rubber band is plucked, the louder the sound','The harder the rubber band is plucked, the higher the pitch','The harder the rubber band is plucked, the quieter the sound','Plucking harder has no effect on volume'],'撥得越用力，聲音越大。'],
+['a','Joseph plays the drums with a heavier pair of drumsticks. What happens to the volume?',['The volume is louder','The volume is quieter','The volume remains the same','The sound stops'],'較重的鼓棒敲得更有力，聲音更大（練習卷第 3 題）。'],
+T('The volume of a drum decreases as you hit it harder.',false,'練習卷：錯誤，用力敲打鼓，聲音更大。','a'),
+['b','Which instrument measures the volume of a sound?',['Sound meter','Tuning fork','Xylophone','Rubber band'],'sound meter 測量音量。'],
+['b','The volume of sounds is measured in the unit ___.',['decibel (dB)','pitch','metre','vibration'],'音量單位是分貝（decibel）。'],
+['a','Which row correctly classifies sounds of 25 dB, 60 dB and 95 dB?',['Soft, moderate, loud','Loud, moderate, soft','Moderate, soft, loud','Soft, loud, moderate'],'圖表：0–40 左右 soft、40–80 左右 moderate、80 以上 loud。'],
+['a','Sounds higher than ___ dB can be damaging to your ears.',['85','10','30','50'],'高於 85 dB 的聲音可能傷害耳朵。'],
+['a','A road works site measures 92 dB. What can you conclude?',['It is a loud sound that can damage ears','It is a soft sound','It is a quiet sound that cannot hurt','It is a low-pitched sound only'],'92 dB 超過 85 dB，屬於會損害聽力的大音量。'],
+['a','A library measures 30 dB and a classroom measures 65 dB. Which statement is correct?',['The library is softer than the classroom','The classroom is softer than the library','Both have the same volume','The library is louder than the classroom'],'分貝數越大，聲音越大聲。'],
+['a','Check Your Learning: how can we decrease the volume of a sound made by a guitar?',['Pluck the strings more gently','Pluck the strings harder','Tighten the strings','Use a heavier guitar'],'撥得輕，振動弱，聲音小。'],
+['a','Which action changes the volume but NOT the pitch of a plucked string?',['Plucking with more strength','Making the string tighter','Making the string looser','Pressing the string to shorten it'],'力量影響音量；鬆緊或長短影響音調。'],
+['a','Which action changes the pitch but NOT the volume (if you pluck with the same strength)?',['Stretching the rubber band more tightly','Plucking harder','Plucking more gently','Plucking from farther away'],'鬆緊改變音調。'],
+T('A sound of 40 dB is louder than a sound of 70 dB.',false,'分貝越高越大聲。','a')
+].map(mk);
+Q.B4=[
+['a','You investigate volume by plucking a rubber band with more strength each time. What is the independent variable?',['The strength used to pluck','The volume of the sound','The type of rubber band','The table used'],'你改變的是撥動的力量。'],
+['a','In the same investigation, what is the dependent variable?',['The volume of the sound','The strength used to pluck','The rubber band length','The person plucking'],'被測量的是聲音的音量。'],
+['a','In the same investigation, which is a control variable?',['The same rubber band, stretched to the same tightness','The strength used to pluck','The volume measured','The conclusion'],'控制變因要保持相同（同一條橡皮筋、同一鬆緊）。'],
+['a','Which plan is a fair test of how tightness affects pitch?',['Change only the tightness and keep the plucking strength the same','Change both the tightness and the strength','Change only the colour of the rubber band','Change the table each time'],'公平測試：只改變一個變因。'],
+['a','In four trials, the pitch rose each time the rubber band was stretched more, but one trial gave a lower pitch. What is this result?',['An unexpected result','A control variable','A conclusion','A prediction'],'與模式不符的結果是 unexpected result。'],
+['a','What is the best thing to do about an unexpected result?',['Repeat the observation to check it','Ignore all the other results','Throw away the experiment','Change the conclusion at once'],'重複觀察，確認結果是否可靠。'],
+['a','What does a conclusion do?',['States what the experiment has shown','Lists the equipment needed','Predicts what will happen','Shows the safety rules'],'結論＝說明實驗顯示了什麼。'],
+['a','Which conclusion matches this pattern: the harder a ruler is plucked, the louder the sound?',['The stronger the pluck, the louder the sound','The stronger the pluck, the lower the pitch','The weaker the pluck, the louder the sound','The longer the ruler, the stronger the pluck'],'結論要和觀察到的模式一致。'],
+['a','What is the best way to record the volume produced by four different pluck strengths?',['In a table','In a sentence only','By drawing a picture of the instrument only','By not recording'],'用表格記錄比較清楚。'],
+['a','Which is a testable scientific question about soundproofing materials?',['Which material reduces the volume of a sound the most?','Which material is the nicest colour?','Which material do I like best?','Which material is the cheapest to buy online?'],'可測量、可比較的問題才是科學問題。'],
+['a','Which equipment should you use to measure how well a material soundproofs?',['A sound meter','A thermometer','A ruler only','A magnifying glass'],'用 sound meter 測音量（dB）。'],
+['a','In a soundproofing investigation, what is the dependent variable?',['The volume of the sound (in dB) after passing the material','The type of material','The position of the sound source','The thickness of the material'],'被測量的是穿過材料後的音量。'],
+['a','Which should be kept the same in a soundproofing test?',['The sound source, its distance and the thickness of the materials','The type of material','The volume measured','The conclusion'],'控制變因：音源、距離、材料厚度等。'],
+['a','Which type of scientific enquiry changes one variable and measures the effect on another?',['Fair testing','Observing over time','Research only','Identifying and classifying'],'公平測試（fair testing）。']
+].map(mk);
+Q.C1=[
+['a','Word Whizz: The ___ is an instrument that measures the volume of a sound.',['sound meter','tuning fork','xylophone','bow'],'sound meter 測量音量。'],
+['a','Word Whizz: A sound produced when an object vibrates quickly is ___.',['high-pitched','low-pitched','quiet','soft'],'振動快 → 高音調。'],
+['a','Word Whizz: The unit used to measure the volume of sounds is the ___.',['decibel','pitch','note','prong'],'分貝（dB）。'],
+['a','Complete the sentence: The volume of a sound depends on the ___ of the vibrations.',['strength','speed','colour','length only'],'音量取決於振動強度。'],
+['a','Tick the THREE correct statements. ① Sound is produced when objects vibrate. ② A quickly vibrating object makes a low-pitched sound. ③ Volume is measured in decibels. ④ Sound cannot travel through liquids. ⑤ A sound meter measures volume.',['① ③ ⑤','① ② ③','② ④ ⑤','③ ④ ⑤'],'② 振動快是高音調；④ 聲音也能在液體中傳播。'],
+['a','Tick the THREE correct statements about a guitar string. ① Plucking harder makes a louder sound. ② A tighter string vibrates faster and gives a higher pitch. ③ Plucking more gently makes a higher pitch. ④ A string that vibrates slowly gives a low-pitched sound. ⑤ A louder sound always has a higher pitch.',['① ② ④','② ③ ⑤','① ③ ⑤','③ ④ ⑤'],'③ 輕撥會讓音量變小，不影響音調；⑤ 音量大小與音調高低無關。'],
+['a','Match each situation with the correct explanation. (i) Knocking gently (ii) Knocking hard (iii) The shortest xylophone bar.',['(i) small vibrations, quiet; (ii) strong vibrations, loud; (iii) vibrates quickly, high-pitched','(i) strong vibrations, loud; (ii) small vibrations, quiet; (iii) vibrates slowly, low-pitched','(i) vibrates quickly; (ii) vibrates slowly; (iii) small vibrations','(i) high-pitched; (ii) low-pitched; (iii) loud'],'輕敲 → 小振動；重敲 → 強振動；最短的條 → 振動快、音調高。'],
+T('Sound can travel through different states of matter.',true,'練習卷第 1 題。'),
+T('When an object vibrates quickly, a high-pitched sound is produced.',true,'練習卷第 1 題。'),
+['a','Practice Worksheet Q4: A xylophone produces sounds of different pitches. The longest bar produces a ___ sound and the shortest bar produces a ___ sound.',['low; high','high; low','low; low','high; high'],'長條低音，短條高音。'],
+['a','Practice Worksheet Q3: Which statement about a drum is correct?',['The harder you hit it, the louder it is','The harder you hit it, the quieter it is','The volume does not change when you hit it harder','The pitch changes when you hit it harder'],'用力敲，聲音更大。'],
+['a','Which two properties of sound are matched correctly with what they depend on?',['Pitch – speed of vibrations; volume – strength of vibrations','Pitch – strength of vibrations; volume – speed of vibrations','Pitch – colour; volume – length','Pitch – temperature; volume – weight'],'音調看速度，音量看強度。'],
+['a','Sound travels through a wooden table, water and air. In which does it travel fastest according to the book?',['Water is faster than air','Air is faster than water','Air is faster than wood','They are all exactly the same'],'書中：水中比空氣快四倍以上。'],
+['a','A sound meter shows 88 dB. Which statement is best?',['It is above 85 dB so it can damage your ears','It is soft','It is quiet','It is safe for listening all day'],'超過 85 dB 的聲音可能傷害耳朵。']
+].map(mk);
+Q.C2=[
+['a','A bat makes a sound that humans cannot hear. Compared with a sound we can hear, what must be true about the vibrations?',['They are faster, giving a very high pitch','They are slower, giving a very low pitch','They are stronger, giving a high volume only','They do not exist'],'人耳聽不到的高音，振動更快。'],
+['a','A tuning fork is hit gently and then harder. What changes?',['The volume becomes louder','The pitch becomes higher','The prongs stop vibrating','The sound becomes silent'],'打得更用力，振動更強，音量更大。'],
+['a','A drummer wants a louder sound without changing the pitch. What should she do?',['Hit the drum with more strength','Hit the drum more gently','Loosen the drum','Use a smaller drum only'],'力量大 → 音量大。'],
+['a','A swimmer under water hears a distant splash. Which explains this?',['Sound travels through water as vibrations pass from particle to particle','Sound only travels through air','Water stops vibrations','Sound is made by the swimmer’s ears'],'聲音能通過液體傳播。'],
+['a','Which sentence confuses pitch and volume?',['A strong pluck makes a higher-pitched sound','A tight string vibrates fast and has a high pitch','A gentle knock gives a quiet sound','A long xylophone bar gives a low-pitched sound'],'強度影響音量，不影響音調。'],
+['a','Which observation is evidence that sound is produced by vibration?',['The prongs of a hit tuning fork vibrate and the sound stops when they are held still','A tuning fork looks silver','A tuning fork is metal','A tuning fork has two prongs'],'振動停止，聲音也停止。'],
+['a','A clarinet player opens a hole on the side. What changes?',['The length of the tube inside, so the pitch changes','The colour of the clarinet','The strength of the vibrations only','The speed of sound in air'],'開閉孔改變管內長度，音調改變。'],
+['a','Which sound is both low-pitched and loud?',['A big bass drum hit hard','A tiny bell tapped lightly','A short xylophone bar tapped lightly','A bat’s squeak at 20 dB'],'低音調＋大音量：大鼓用力敲。'],
+['a','Which sound is both high-pitched and quiet?',['The shortest xylophone bar tapped very gently','The longest xylophone bar hit hard','A big drum hit hard','A bass guitar plucked hard'],'短條高音，輕敲小聲。'],
+['a','A student puts one ear on a table and a friend scratches the table very gently. Which is the best prediction?',['The sound is heard because the vibrations travel through the wood','No sound is heard because wood cannot carry vibrations','The sound is only heard through air','The sound is louder in air than in wood'],'固體也能傳聲。'],
+['a','Which is the best summary of Chapter 7?',['Sounds are made by vibrations; pitch depends on speed and volume on strength; sound travels through solids, liquids and gases','Sounds are made by light; pitch depends on colour; sound only travels in air','Sound needs no vibration; volume depends on speed','Sound cannot travel through water'],'本章重點整理。']
+].map(mk);
+
+function circles(){return "";}
+function diagram(){return "";}
+function vtab(list,star){return '<div class="wrap"><table><tr><th>Word</th><th>Definition</th><th>中文</th><th>Example</th></tr>'+list.map(function(w){return '<tr><td><b>'+(star?'★ ':'')+w[0]+'</b></td><td>'+w[2]+'</td><td>'+w[1]+'</td><td>'+w[3].replace('e.g. ','')+'</td></tr>';}).join("")+'</table></div>';}
+function notesHTML(){ var h=[];
+h.push('<h2>Objectives 學習目標</h2><div class="box"><b class="k">A. How Sounds Are Made</b><ul><li>Investigate how sounds are made</li><li>Do practical work safely</li><li>Describe risks in practical work and ways to minimise them</li></ul><b class="k">B. Pitch and Volume</b><ul><li>Describe a sound by its pitch or volume</li><li>Investigate how to change the pitch or volume of a sound</li><li>Describe patterns in results and identify any unexpected results</li><li>Reach a scientific conclusion from my results</li><li>Take measurements accurately</li><li>Ask a scientific question and find the best scientific way to get the answer</li><li>Create tables and diagrams to present results when appropriate</li><li>Recognise the features of different scientific enquiries</li></ul></div>');
+h.push('<h2>★ Science Words 必背單字（7 個）</h2>'+vtab(V7,true));
+h.push('<h2>Word Boost 課文單字（10 個）</h2>'+vtab(VB,false));
+h.push('<h2>Opening 開場 (p.105)</h2><div class="box">Bats have adaptations that allow them to <b>hunt at night using sound</b>. Think: why do bats use sound to hunt at night? Write three words that describe sounds made by animals.<span class="zh">蝙蝠夜間靠聲音狩獵；想一想為什麼。</span></div>');
+h.push('<h2>A. How Sounds Are Made 聲音如何產生（pp.106–108）</h2>');
+h.push('<div class="box"><b class="k">Thinking cap</b> Why do I hear a sound when I knock on the table? <b class="k">Let’s Explore: the ruler instrument</b> (30-cm ruler): ① place a long, flexible ruler over the edge of a table ② press down one end on the table ③ pluck the other end ④ observe → the ruler <b>vibrates</b> and makes a sound.<span class="zh">尺振動，發出聲音。</span></div>');
+h.push('<div class="box"><b class="k">Risk & safety</b> There is a risk of <b>injuring yourself or classmates</b>: the ruler might hit your hand if it is not held in place. <b>Minimise the risk</b>: hold one end of the ruler <b>firmly</b> on the table.<span class="zh">風險：尺打到手；降低風險：牢牢按住一端。</span></div>');
+h.push('<div class="box"><b class="k">How are sounds made? (p.107)</b><ul><li>Sounds are made when objects <b>vibrate</b>. Example: hit a <b>tuning fork</b> → its <b>prongs</b> vibrate and a sound is made.</li><li>The vibration makes the <b>air particles</b> around the object vibrate.</li><li>The vibration through the air causes the sound to travel to your ear.</li></ul>Order: <b>object vibrates → air particles around it vibrate → vibration travels through air → reaches your ear.</b></div>');
+h.push('<div class="box"><b class="k">Can sound travel through other states of matter? (pp.107–108)</b><ul><li>We can hear sounds in <b>water</b>: vibrations travel through liquids to our ears. In water the particles are <b>much closer</b> and can quickly pass on the vibrations from one particle to the next. Sound travels <b>over four times faster in water than in air</b>.</li><li>Table activity: put one ear on one end of a wooden table (cover the other ear) and a classmate knocks very <b>gently</b> on the other side → you hear the sound as vibrations travel <b>through the wooden table</b> (a solid).</li><li>Sound can travel through <b>solids, liquids and gases</b>.</li></ul></div>');
+h.push('<div class="box"><b class="k">Check Your Learning (p.108)</b> How are sounds produced? → by <b>vibrating objects</b>. I can investigate how sounds are made · do practical work safely · describe risks and ways to minimise them.</div>');
+h.push('<h2>B. Pitch and Volume 音調與音量（pp.109–115）</h2>');
+h.push('<div class="box"><b class="k">Let’s Explore: pitch perfect (p.109)</b> ① cut a rubber band to make a string ② tape one end to a table ③ stretch and hold the other end ④ pluck it ⑤ repeat three more times, stretching the rubber band <b>longer each time</b>. Be careful when using scissors. Then: describe the pattern and any exception; the more tightly it is stretched, the faster it vibrates and the higher the sound.</div>');
+h.push('<h2>Pitch 音調 (p.110–111)</h2><div class="box"><ul><li><b>Pitch</b> depends on the <b>speed of the vibrations</b>.</li><li>Object vibrates <b>quickly</b> → <b>high-pitched</b> sound. Vibrates <b>slowly</b> → <b>low-pitched</b> sound.</li><li>Rubber band stretched <b>tightly</b> and plucked → vibrates faster → higher pitch.</li></ul></div>');
+h.push('<div class="wrap"><table><tr><th>Instrument</th><th>How it makes a sound</th><th>How pitch changes</th></tr><tr><td><b>Xylophone</b></td><td>Hit the bars</td><td>Shortest bar vibrates quickly → <b>high</b>; longest bar vibrates slowly → <b>low</b></td></tr><tr><td><b>Clarinet</b></td><td>Blow into the mouthpiece</td><td>Open or close holes on the sides → changes the <b>length of the tube</b> inside → changes pitch</td></tr><tr><td><b>Violin</b></td><td>Rub the bow across the strings</td><td>Press down on a string with a finger → <b>shortens the part that vibrates</b> → <b>raises</b> the pitch</td></tr></table></div>');
+h.push('<div class="box"><b class="k">Science at Work</b> Music is a mixture of sounds at different pitches which musicians use to make a <b>melody</b>. Some sounds, such as those made by <b>bats</b>, are too high-pitched for humans to hear — how are they useful to bats?</div>');
+h.push('<h2>Volume 音量 (pp.112–114)</h2><div class="box"><ul><li><b>Volume</b> = how quiet or loud a sound is.</li><li>Volume depends on the <b>strength of the vibrations</b>.</li><li>Knock <b>gently</b> on a door → particles vibrate lightly → small vibrations → <b>quiet</b> sound. Knock with <b>greater strength</b> → particles vibrate more strongly → <b>louder</b> sound.</li><li>Pluck the rubber band harder each time → conclusion: <b>the harder I pluck, the louder the sound</b>.</li><li><b>Conclusion</b> = stating what the experiment has shown.</li></ul></div>');
+h.push('<div class="box"><b class="k">Measuring volume</b> A <b>sound meter</b> measures volume in <b>decibels (dB)</b>. Chart: <b>Soft</b> (about 0–40 dB) · <b>Moderate</b> (about 40–80 dB) · <b>Loud</b> (80–100 dB). Sounds <b>higher than 85 dB can damage your ears</b>. You can use a sound meter or an app to measure sounds around you.</div>');
+h.push('<div class="wrap"><table><tr><th></th><th>Pitch 音調</th><th>Volume 音量</th></tr><tr><td>Meaning</td><td>Highness or lowness of a sound</td><td>Loudness or quietness of a sound</td></tr><tr><td>Depends on</td><td><b>Speed</b> of the vibrations</td><td><b>Strength</b> of the vibrations</td></tr><tr><td>Fast / strong</td><td>Fast → high-pitched</td><td>Strong → loud</td></tr><tr><td>Slow / weak</td><td>Slow → low-pitched</td><td>Weak (gentle) → quiet</td></tr><tr><td>Example</td><td>Xylophone bars of different lengths; tight rubber band</td><td>Knocking gently vs hard; plucking gently vs hard</td></tr></table></div>');
+h.push('<div class="box"><b class="k">Problem-based Learning (p.115)</b> How can we control the noise around us? Some places are <b>soundproofed</b> to keep noise out. ① Find out how soundproofing works ② Ask a scientific question about the materials ③ Choose the type of scientific enquiry and say why (e.g. <b>fair test</b>: change the material, keep the sound source and distance the same, measure volume with a <b>sound meter</b>) ④ Record observations in a table or diagram.</div>');
+h.push('<div class="box"><b class="k">Check Your Learning (p.115)</b> How can we decrease the volume of a sound made by a guitar? → pluck the strings <b>more gently</b>. I can describe a sound by pitch or volume · investigate how to change them · describe patterns and unexpected results · reach a conclusion · take measurements accurately · ask a scientific question · make tables and diagrams · recognise features of different scientific enquiries.</div>');
+h.push('<h2>Practice Worksheet 重點 (pp.116–117)</h2><div class="box"><ul><li>Sound cannot be produced without vibration. <b>False</b></li><li>Sound can travel through different states of matter. <b>True</b></li><li>Object vibrates quickly → high-pitched. <b>True</b></li><li>A drum’s volume <b>increases</b> when you hit it harder (drum sticks heavier → louder).</li><li>Pitch depends on how <b>fast</b> or slow an object <b>vibrates</b>; volume depends on the <b>strength</b> of the vibrations.</li><li>Xylophone: longest bar → low; shortest bar → high.</li></ul></div>');
+return h.join("");
+}
+
+const ICONS = {
+  fork: <>
+    <path d="M15 5 V24 Q15 29 24 29 Q33 29 33 24 V5" fill="none"/>
+    <path d="M24 29 V43"/>
+    <path d="M10 10 Q7 16 10 22 M38 10 Q41 16 38 22"/>
+  </>,
+  wave: <>
+    <path d="M3 24 Q9 8 15 24 T27 24 T39 24 T45 24"/>
+    <circle cx="24" cy="24" r="3" fill="var(--accent)"/>
+  </>,
+  bars: <>
+    <rect x="6" y="6" width="6" height="36" rx="2" fill="var(--primary-soft)"/>
+    <rect x="15" y="12" width="6" height="30" rx="2" fill="var(--accent)"/>
+    <rect x="24" y="19" width="6" height="23" rx="2" fill="var(--primary-soft)"/>
+    <rect x="33" y="27" width="6" height="15" rx="2" fill="var(--accent)"/>
+  </>,
+  speaker: <>
+    <path d="M6 18 H14 L24 9 V39 L14 30 H6 Z" fill="var(--primary-soft)"/>
+    <path d="M31 17 Q36 24 31 31 M36 12 Q44 24 36 36"/>
+  </>,
+  meter: <>
+    <path d="M6 36 A18 18 0 0 1 42 36" fill="none"/>
+    <path d="M24 36 L33 20"/>
+    <circle cx="24" cy="36" r="3" fill="var(--accent)"/>
+    <path d="M10 36 H38" />
+  </>,
+  ear: <>
+    <path d="M17 38 Q17 30 22 27 Q30 23 30 16 A9 9 0 0 0 12 16 M30 38 Q30 33 24 30" fill="none"/>
+    <path d="M20 16 A4 4 0 0 1 26 16"/>
+  </>,
+  /* open book + star */
+  words: <>
+    <path d="M5 11 Q14 8 24 13 Q34 8 43 11 V37 Q34 34 24 39 Q14 34 5 37 Z" fill="var(--card)"/>
+    <path d="M24 13 V39"/>
+    <polygon points="14.5,17 16.4,21.2 21,21.7 17.6,24.8 18.6,29.3 14.5,27 10.4,29.3 11.4,24.8 8,21.7 12.6,21.2" fill="var(--accent)" strokeWidth="2"/>
+    <path d="M29 20 H38 M29 26 H38 M29 32 H35"/>
+  </>,
+  /* speech bubble */
+  wordboost: <>
+    <path d="M9 8 H39 A4 4 0 0 1 43 12 V28 A4 4 0 0 1 39 32 H25 L15 41 V32 H9 A4 4 0 0 1 5 28 V12 A4 4 0 0 1 9 8 Z" fill="var(--primary-soft)"/>
+    <path d="M13 17 H35 M13 24 H26"/>
+    <circle cx="36" cy="24" r="2.4" fill="var(--accent)" strokeWidth="2"/>
+  </>,
+  /* particle model tray */
+  particles: <>
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="var(--card)"/>
+    <g fill="var(--particle)" strokeWidth="2">
+      <circle cx="15" cy="15" r="3.6"/><circle cx="25" cy="14" r="3.6"/><circle cx="34" cy="17" r="3.6"/>
+      <circle cx="13" cy="26" r="3.6"/><circle cx="23" cy="25" r="3.6"/><circle cx="33" cy="29" r="3.6"/>
+      <circle cx="17" cy="35" r="3.6"/><circle cx="28" cy="36" r="3.6"/>
+    </g>
+  </>,
+  /* evaporation: pool + rising vapour */
+  evap: <>
+    <path d="M5 34 Q11 29 17 34 T29 34 T41 34 H43 V43 H5 Z" fill="var(--primary-soft)"/>
+    <path d="M13 28 C9 24 17 21 13 16 S17 9 13 5" stroke="var(--primary)"/>
+    <path d="M24 26 C20 22 28 19 24 14 S28 7 24 3" stroke="var(--primary)"/>
+    <path d="M35 28 C31 24 39 21 35 16 S39 9 35 5" stroke="var(--primary)"/>
+  </>,
+  /* condensation: glass with droplets */
+  cond: <>
+    <path d="M13 9 H35 L32 40 Q31.8 43 29 43 H19 Q16.2 43 16 40 Z" fill="var(--primary-soft)"/>
+    <path d="M14.2 20 H33.8" />
+    <path d="M7 24 C5 27 4 28.5 4 30 A3 3 0 0 0 10 30 C10 28.5 9 27 7 24 Z" fill="var(--accent)" strokeWidth="2"/>
+    <path d="M41 14 C39 17 38 18.5 38 20 A3 3 0 0 0 44 20 C44 18.5 43 17 41 14 Z" fill="var(--accent)" strokeWidth="2"/>
+    <circle cx="24" cy="30" r="2" fill="var(--card)" strokeWidth="1.8"/>
+  </>,
+  /* fair test: beaker + thermometer */
+  fair: <>
+    <path d="M10 6 H28 M13 6 V20 L5 38 A3 3 0 0 0 7.8 42 H30.2 A3 3 0 0 0 33 38 L25 20 V6" fill="var(--card)"/>
+    <path d="M9.6 32 H28.4 L31 38 A1.4 1.4 0 0 1 29.8 40 H8.2 A1.4 1.4 0 0 1 7 38 Z" fill="var(--accent)" strokeWidth="2"/>
+    <circle cx="15" cy="35.5" r="1.4" fill="var(--card)" strokeWidth="1.5"/>
+    <path d="M38 8 V28 M35 28 A5 5 0 1 0 41 28 M38 14 V32" strokeWidth="2.2"/>
+    <circle cx="38" cy="34" r="3.2" fill="var(--particle)" strokeWidth="2"/>
+  </>,
+  /* key-points notebook */
+  notes: <>
+    <rect x="9" y="6" width="30" height="38" rx="4" fill="var(--card)"/>
+    <path d="M9 14 H5 M9 24 H5 M9 34 H5"/>
+    <path d="M16 15 H32 M16 22 H32 M16 29 H26"/>
+    <polygon points="34,30 35.3,33.2 38.8,33.5 36.1,35.7 37,39.2 34,37.3 31,39.2 31.9,35.7 29.2,33.5 32.7,33.2" fill="var(--accent)" strokeWidth="1.8"/>
+  </>
+};
+/* Masthead mascot: tuning fork with sound waves */
+const Mascot = () => (
+  <svg viewBox="0 0 64 84" width="62" height="81" aria-hidden="true" className="bob" fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 8 V40 Q22 50 32 50 Q42 50 42 40 V8" fill="var(--primary-soft)"/>
+    <path d="M32 50 V78"/>
+    <path d="M12 16 Q8 26 12 36 M52 16 Q56 26 52 36"/>
+    <path d="M5 12 Q-1 26 5 40 M59 12 Q65 26 59 40" stroke="var(--accent)"/>
+    <circle cx="32" cy="78" r="3" fill="var(--accent)"/>
+  </svg>
+);
+
+const SEC = {
+  A1:{ id:'A1', code:'A1', en:'Science Words',     zh:'必背單字',     desc:'7 個必背單字：定義、例子、中文',           icon:'words',     tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A2:{ id:'A2', code:'A2', en:'Word Boost',        zh:'課文單字',     desc:'課文 Word Boost 10 個單字',               icon:'wordboost', tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A3:{ id:'A3', code:'A3', en:'How Sounds Are Made', zh:'聲音如何產生', desc:'振動、音叉、空氣粒子與傳到耳朵的順序',     icon:'fork',      tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A4:{ id:'A4', code:'A4', en:'Sound & Matter',    zh:'聲音的傳播',   desc:'固體、液體、氣體；水中比空氣快四倍以上',   icon:'wave',      tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A5:{ id:'A5', code:'A5', en:'Safe Practical Work', zh:'安全實驗',   desc:'風險與降低風險的方法',                     icon:'shield',    tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  B1:{ id:'B1', code:'B1', en:'Pitch',             zh:'音調',         desc:'振動快慢決定高低音',                       icon:'bars',      tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  B2:{ id:'B2', code:'B2', en:'Musical Instruments', zh:'樂器',       desc:'木琴、單簧管、小提琴如何改變音調',         icon:'ear',       tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  B3:{ id:'B3', code:'B3', en:'Volume & dB',       zh:'音量與分貝',   desc:'振動強度、sound meter、85 dB',            icon:'speaker',   tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  B4:{ id:'B4', code:'B4', en:'Investigations',    zh:'探究與結論',   desc:'變因、意外結果、結論、隔音材料',           icon:'meter',     tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  C1:{ id:'C1', code:'C1', en:'Practice Worksheet', zh:'練習卷',      desc:'填空、勾選三個正確、配對、是非',           icon:'check',     tag:'綜合題型', dir:`Choose the best answer. (1 point each)` },
+  C2:{ id:'C2', code:'C2', en:'Challenge',         zh:'應用挑戰',     desc:'情境應用題，整合音調、音量與傳播',         icon:'eye',       tag:'進階應用', dir:`Choose the best answer. (1 point each)` }
+};
+const ORDER = ['A1','A2','A3','A4','A5','B1','B2','B3','B4','C1','C2'];
+const GROUPS = [
+  { tag:'PART A', title:'聲音如何產生 How Sounds Are Made', sub:'單字、振動、傳播與安全實驗。', mods:['A1','A2','A3','A4','A5'] },
+  { tag:'PART B', title:'音調與音量 Pitch and Volume',     sub:'樂器、分貝與科學探究。',       mods:['B1','B2','B3','B4'] },
+  { tag:'PART C', title:'綜合練習 Practice & Challenge',   sub:'活動簿風格的填空、勾選、配對與應用題。', mods:['C1','C2'] }
+];
+const FULLS = [
+  { key:'partA', tag:'FULL TEST · PART A', title:'Part A 完整挑戰', desc:'單字 + 聲音產生與傳播 + 安全', secs:['A1','A2','A3','A4','A5'] },
+  { key:'partB', tag:'FULL TEST · PART B', title:'Part B 完整挑戰', desc:'音調 + 樂器 + 音量 + 探究',    secs:['B1','B2','B3','B4'] },
+  { key:'partC', tag:'FULL TEST · PART C', title:'Part C 完整挑戰', desc:'練習卷 + 應用挑戰',             secs:['C1','C2'] }
+];
+const QS = {};
+ORDER.forEach(s => { QS[s] = Q[s].map((o,i) => ({ id:s+'-'+(i+1), no:i+1, type:'mc', pts:1, lv:o.lv, q:o.q, options:o.opts, ans:o.a, why:o.ex, dg:o.dg })); });
+const renderDiagram = dg => diagram(dg);
+
+const CFG = {
+  shuffle:true, keypoints:true, diagCaption:'LOOK CAREFULLY',
+  lsNotes:'sounds:notes:v1', lsBest:'sounds:best:v1',
+  hero:{ chip:'SCIENCE · CHAPTER 7', title:'Sounds', sub:'聲音 · How sounds are made, pitch & volume',
+         intro:'分成 11 個小單元，題目以應用、推理與活動簿風格為主。可以先讀「重點整理」，答題後馬上看到對錯與中文解析，答錯的題目會自動收進錯題筆記。' },
+  gradeOf:(score,total) => {
+    const p = score/total*100;
+    if(score===total) return { k:'S', name:'Sound Master', zh:'聲音大師', msg:'滿分！從振動、音調到音量，你全都聽得明明白白。' };
+    if(p>=90) return { k:'A', name:'Maestro', zh:'指揮家', msg:'非常棒！只差一點點就滿分，翻一下錯題筆記，補上最後的小拼圖。' };
+    if(p>=80) return { k:'B', name:'Band Member', zh:'樂隊成員', msg:'基礎很穩。把錯題筆記看過一遍，再挑戰一次，就有機會衝上 90 分。' };
+    if(p>=70) return { k:'C', name:'Music Student', zh:'音樂學徒', msg:'已經及格，還有進步空間。先讀重點整理與錯題解析，再重新挑戰。' };
+    return { k:'D', name:'Keep listening!', zh:'繼續傾聽', msg:'別氣餒！再看看重點整理，多聽多試，下次會更好。' };
+  }
+};
+
+
+/* =====================================================================
+   SHARED LOGIC (same engine as the Inventor quiz)
+   ===================================================================== */
+const ptsOf = qs => qs.reduce((a,q)=>a+q.pts,0);
+const LETTERS = ['a','b','c','d'];
+const correctText = q => `${LETTERS[q.ans]}) ${q.options[q.ans]}`;
+const load = (k,d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const shuffleQ = q => {
+  if(!CFG.shuffle || q.options.length < 3) return q;
+  const idx = q.options.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  return {...q, options: idx.map(i=>q.options[i]), ans: idx.indexOf(q.ans)};
+};
+
+const QBY = {};
+ORDER.forEach(s => QS[s].forEach(q => { QBY[q.id] = { q, sec: SEC[s] }; }));
+
+const Icon = ({name, size=44}) => (
+  <svg viewBox="0 0 48 48" width={size} height={size} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONS[name]}
+  </svg>
+);
+
+const Btn = React.forwardRef(({kind='primary', className='', ...p}, ref) => {
+  const base = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition active:scale-[.98] disabled:opacity-40 ';
+  const k = kind==='primary' ? 'bg-primary text-primaryink hover:opacity-90'
+          : kind==='accent'  ? 'bg-accent text-accentink hover:opacity-90'
+          : 'border border-line bg-card text-ink hover:border-primary';
+  return <button ref={ref} {...p} className={base + k + ' ' + className} />;
+});
+const Chip = ({children, className=''}) =>
+  <span className={'inline-block rounded-md px-2 py-1 font-mono text-xs tracking-wide ' + className}>{children}</span>;
+const LvChip = ({lv}) => lv ? (
+  <Chip className={lv==='b' ? 'bg-primarysoft text-primary' : 'bg-accentsoft text-accenttext'}>{lv==='b' ? '基礎' : '進階'}</Chip>
+) : null;
+
+/* Feedback panel under a checked question */
+function Feedback({q, s}) {
+  const ok = s.status==='right';
+  const tone = ok ? {box:'border-good bg-goodsoft', txt:'text-good', ic:'✓', t:'答對了！'}
+                  : {box:'border-bad bg-badsoft',  txt:'text-bad',  ic:'✕', t:'答錯了'};
+  return (
+    <div className="rise mt-5 flex flex-col gap-4">
+      <div className={'flex items-center gap-3 rounded-2xl border-2 px-4 py-3 ' + tone.box}>
+        <span className={'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-lg font-bold ' + tone.txt}>{tone.ic}</span>
+        <div className="min-w-0">
+          <div className={'font-display text-lg font-extrabold ' + tone.txt}>{tone.t}</div>
+          <div className="text-sm text-ink">得 {s.pts} / {q.pts} 分{!ok && <span>　正確答案：<b className="break-words">{correctText(q)}</b></span>}</div>
         </div>
       </div>
-      <div class="concept-card">
-        <div class="concept-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M3 16C5 6 7 6 9 16C11 6 13 6 15 16C17 6 19 6 21 16" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
+      <div className="rounded-2xl border border-line bg-card p-4">
+        <div className="mb-1 font-mono text-xs tracking-wide text-muted">詳細解析</div>
+        <p className="text-ink leading-7">{q.why}</p>
+      </div>
+    </div>
+  );
+}
+
+function NoteCard({q, sec, yours, count, onRemove}) {
+  return (
+    <div className="rounded-2xl border border-line bg-card p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Chip className="bg-primarysoft text-primary">{sec.code} · Q{q.no}</Chip>
+        <LvChip lv={q.lv}/>
+        {count>1 && <span className="text-xs text-muted">答錯 {count} 次</span>}
+      </div>
+      <p className="break-words font-medium leading-7">{q.q}</p>
+      {q.dg && <div className="diagbox my-3" dangerouslySetInnerHTML={{__html: renderDiagram(q.dg)}}/>}
+      {yours && <p className="mt-2 break-words text-sm"><span className="text-muted">你的答案：</span><span className="text-bad">{yours}</span></p>}
+      <p className="mt-1 break-words text-sm"><span className="text-muted">正確答案：</span><b className="text-good">{correctText(q)}</b></p>
+      <p className="mt-3 text-sm leading-6 text-ink">{q.why}</p>
+      {onRemove && <Btn kind="ghost" className="mt-3 !py-2 text-sm" onClick={onRemove}>已學會，從筆記移除</Btn>}
+    </div>
+  );
+}
+
+function SegBar({parts, flat, st, idx}) {
+  const curId = flat[idx] && flat[idx].sec.id;
+  return (
+    <div className="flex gap-1.5" role="progressbar" aria-valuemin="0" aria-valuemax={flat.length}
+         aria-valuenow={flat.filter(x => st[x.q.id] && st[x.q.id].checked).length}>
+      {parts.map(p => {
+        const done = p.qs.filter(q => st[q.id] && st[q.id].checked).length;
+        const cur = curId === p.sec.id;
+        return (
+          <div key={p.sec.id} style={{flex: p.qs.length}} className="min-w-0">
+            <div className="h-2.5 overflow-hidden rounded-full bg-soft">
+              <div className="h-full rounded-full bg-accent transition-all duration-300" style={{width: (done/p.qs.length*100) + '%'}}/>
+            </div>
+            {parts.length>1 && <div className={'mt-1 truncate font-mono text-[10px] ' + (cur ? 'font-semibold text-ink' : 'text-muted')}>{p.sec.code}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Quiz({session, onHome, onRecord, onFinish, onNotes}) {
+  const { parts, title } = session;
+  const flat = useMemo(() => parts.flatMap(p => p.qs.map(q => ({q, sec:p.sec}))), [parts]);
+  const [idx, setIdx] = useState(0);
+  const [st, setSt] = useState({});
+  const [fin, setFin] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const nextRef = useRef(null);
+
+  const total = ptsOf(flat.map(x => x.q));
+  const score = flat.reduce((a,x) => a + ((st[x.q.id] && st[x.q.id].pts) || 0), 0);
+  const answered = flat.filter(x => st[x.q.id] && st[x.q.id].checked).length;
+  const cur = flat[idx]; const q = cur.q, sec = cur.sec, s = st[q.id] || {};
+
+  const patch = (id,o) => setSt(prev => ({...prev, [id]: {...(prev[id]||{}), ...o}}));
+  const pickMC = i => {
+    if(s.checked) return;
+    const status = i===q.ans ? 'right' : 'wrong';
+    patch(q.id, {checked:true, status, pts: status==='right' ? q.pts : 0, value:q.options[i], pick:i});
+    onRecord(q, status, q.options[i]);
+  };
+  const next = () => { if(idx < flat.length-1) setIdx(idx+1); else { setFin(true); onFinish(session.key, score, total); } };
+
+  useEffect(() => { try { window.scrollTo({top:0}); } catch(e){} }, [idx, fin]);
+  useEffect(() => {
+    if(!s.checked) return;
+    const t = setTimeout(() => { try { nextRef.current && nextRef.current.focus({preventScroll:true}); } catch(e){} }, 150);
+    return () => clearTimeout(t);
+  }, [s.checked, idx]);
+
+  if(fin) {
+    const g = CFG.gradeOf(score,total);
+    const pct = Math.round(score/total*100);
+    const wrong = flat.filter(x => st[x.q.id] && st[x.q.id].status !== 'right');
+    return (
+      <div className="rise pb-10 pt-6">
+        <div className="blueprint rounded-3xl border border-line p-6 text-center">
+          <Chip className="bg-primarysoft text-primary">{title}</Chip>
+          <div className="mt-4 font-display text-7xl font-extrabold leading-none">{score}<span className="text-3xl text-muted"> / {total}</span></div>
+          <div className="mt-2 text-lg text-muted">{pct}%</div>
+          <div className="mx-auto mt-5 inline-flex items-center gap-3 rounded-2xl bg-accent px-5 py-3 text-accentink">
+            <span className="font-display text-3xl font-extrabold">{g.k}</span>
+            <span className="text-left leading-tight"><span className="block font-display text-lg font-extrabold">{g.name}</span><span className="text-sm font-medium">{g.zh}</span></span>
+          </div>
+          <p className="mx-auto mt-4 max-w-md text-ink">{g.msg}</p>
+          <div className="mx-auto mt-5 max-w-xl overflow-x-auto"><div className="grid grid-cols-5 gap-1 text-center font-mono text-[11px] text-muted" style={{minWidth:'420px'}}>
+            {[['100%',score===total],['99-90%',pct>=90&&score<total],['89-80%',pct>=80&&pct<90],['79-70%',pct>=70&&pct<80],['Below 69%',pct<70]].map(([l,on]) =>
+              <div key={l} className={'rounded-lg border px-1 py-1.5 ' + (on ? 'border-accent bg-accentsoft font-bold text-accenttext' : 'border-line bg-card')}>{l}</div>)}
+          </div></div>
         </div>
-        <div>
-          <h3>Pitch 音高</h3>
-          <p>取決於振動快慢：越快音越高；短弦／短管通常音較高。</p>
+
+        <div className="mt-5 rounded-2xl border border-line bg-card p-5">
+          <h2 className="font-display text-lg font-extrabold">各單元得分</h2>
+          <div className="mt-3 flex flex-col gap-3">
+            {parts.map(p => {
+              const got = p.qs.reduce((a,q) => a + ((st[q.id]&&st[q.id].pts)||0), 0), tot = ptsOf(p.qs);
+              return (<div key={p.sec.id}>
+                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate"><b>{p.sec.code}</b> <span className="text-muted">{p.sec.zh}</span></span>
+                  <span className="font-mono font-semibold">{got}/{tot}</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-accent" style={{width:(got/tot*100)+'%'}}/></div>
+              </div>);
+            })}
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Btn kind="accent" className="flex-1" onClick={() => session.retry()}>重新挑戰</Btn>
+          <Btn kind="ghost" className="flex-1" onClick={onHome}>回首頁選單元</Btn>
+          <Btn kind="ghost" className="flex-1" onClick={onNotes}>全部錯題筆記</Btn>
+        </div>
+
+        <h2 className="mt-9 font-display text-xl font-extrabold">本次錯題筆記 <span className="text-base font-semibold text-muted">（{wrong.length} 題）</span></h2>
+        {wrong.length===0
+          ? <p className="mt-3 rounded-2xl border border-good bg-goodsoft p-4 text-good">這次沒有錯題，太厲害了！</p>
+          : <div className="mt-3 flex flex-col gap-3">{wrong.map(x => <NoteCard key={x.q.id} q={x.q} sec={x.sec} yours={st[x.q.id].value}/>)}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-10">
+      <header className="sticky z-20 bg-bg pb-3 pt-3" style={{top:'env(safe-area-inset-top,0px)'}}>
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={() => setLeaving(true)} className="rounded-lg px-2 py-1 text-sm font-semibold text-muted hover:text-ink">← 離開</button>
+          <div className="min-w-0 flex-1 truncate text-center font-display font-extrabold">{title}</div>
+          <div className="font-mono text-sm"><b>{score}</b><span className="text-muted">/{total}</span></div>
+        </div>
+        <div className="mt-3"><SegBar parts={parts} flat={flat} st={st} idx={idx}/></div>
+        <div className="mt-1 flex justify-between text-xs text-muted"><span>第 {idx+1} / {flat.length} 題</span><span>已作答 {answered} 題</span></div>
+      </header>
+
+      {leaving && (
+        <div className="rise mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bad bg-badsoft p-3 text-sm">
+          <span className="text-ink">確定要離開嗎？目前的作答進度不會保留。</span>
+          <span className="flex gap-2"><Btn kind="ghost" className="!px-3 !py-1.5 text-sm" onClick={() => setLeaving(false)}>繼續作答</Btn><Btn className="!px-3 !py-1.5 text-sm" onClick={onHome}>離開</Btn></span>
+        </div>
+      )}
+
+      <div key={q.id} className="rise rounded-3xl border border-line bg-card p-5 sm:p-7">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Chip className="bg-primarysoft text-primary">{sec.code}</Chip>
+          <span className="text-sm font-semibold">{sec.zh}</span>
+          <span className="text-sm text-muted">· Q{q.no} · {q.pts} 分</span>
+          <LvChip lv={q.lv}/>
+        </div>
+        <p className="mb-4 text-sm italic text-muted">{sec.dir}</p>
+
+        {q.dg && (
+          <div className="mb-5 text-center">
+            <div className="diagbox mx-auto" dangerouslySetInnerHTML={{__html: renderDiagram(q.dg)}}/>
+            <div className="mt-2 font-mono text-xs tracking-wide text-muted">{CFG.diagCaption}</div>
+          </div>
+        )}
+
+        <p className="text-xl font-medium leading-snug break-words">{q.q}</p>
+
+        <div className="mt-5 flex flex-col gap-2.5">
+          {q.options.map((o,i) => {
+            const picked = s.pick===i, isAns = i===q.ans;
+            let cls = 'border-line bg-card hover:border-primary';
+            if(s.checked) cls = isAns ? 'border-good bg-goodsoft' : picked ? 'border-bad bg-badsoft' : 'border-line bg-card opacity-60';
+            return (
+              <button key={i} onClick={() => pickMC(i)} aria-pressed={picked}
+                className={'flex w-full items-start gap-3 rounded-xl border-2 px-4 py-3 text-left transition ' + cls}>
+                <span className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-semibold ' + (s.checked && isAns ? 'border-good bg-good text-card' : s.checked && picked ? 'border-bad bg-bad text-card' : 'border-line')}>{LETTERS[i]}</span>
+                <span className="min-w-0 flex-1 break-words leading-snug">{o}</span>
+                {s.checked && isAns && <span className="font-bold text-good">✓</span>}
+                {s.checked && picked && !isAns && <span className="font-bold text-bad">✕</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {s.checked && <Feedback q={q} s={s}/>}
+      </div>
+
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Btn kind="ghost" onClick={() => setIdx(idx-1)} disabled={idx===0}>← 上一題</Btn>
+        {s.checked
+          ? <Btn kind="accent" onClick={next} ref={nextRef}>{idx<flat.length-1 ? '下一題 →' : '完成，查看成績'}</Btn>
+          : <span className="text-sm text-muted">點選一個選項，馬上看結果</span>}
+      </div>
+    </div>
+  );
+}
+
+function UnitCard({sec, best, onStart}) {
+  const qs = QS[sec.id], b = best[sec.id];
+  const bn = qs.filter(q => q.lv==='b').length;
+  return (
+    <button onClick={onStart} className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 text-left transition hover:border-primary active:scale-[.99]">
+      <div className="flex items-center justify-between gap-2">
+        <Chip className="bg-primarysoft text-primary">{sec.code}</Chip>
+        <span className="text-xs text-muted">{sec.tag}</span>
+      </div>
+      <div className="flex items-start gap-3">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primarysoft"><Icon name={sec.icon} size={40}/></div>
+        <div className="min-w-0">
+          <div className="font-display text-lg font-extrabold leading-snug">{sec.en}</div>
+          <div className="text-sm text-muted">{sec.desc}</div>
         </div>
       </div>
-      <div class="concept-card">
-        <div class="concept-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <rect x="6" y="3" width="12" height="18" rx="3" stroke="#059669" stroke-width="2"/>
-            <path d="M9 9H15M9 14H15" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+      <div className="mt-auto flex items-center justify-between text-sm">
+        <span className="text-muted">{qs.length} 題{bn>0 && bn<qs.length ? `（基礎 ${bn}／進階 ${qs.length-bn}）` : ''}</span>
+        {b ? <span className="font-semibold text-good">最佳 {b.score}/{b.total}</span> : <span className="text-muted">尚未挑戰</span>}
+      </div>
+    </button>
+  );
+}
+
+function FullCard({f, best, onStart}) {
+  const qs = f.secs.flatMap(s => QS[s]);
+  return (
+    <section className="rounded-3xl border-2 border-accent bg-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <Chip className="bg-accentsoft text-accenttext">{f.tag}</Chip>
+          <h2 className="mt-2 font-display text-2xl font-extrabold">{f.title}</h2>
+          <p className="mt-1 text-sm text-muted">{f.desc} · {qs.length} 題 · 共 {ptsOf(qs)} 分</p>
+          {best && <p className="mt-1 text-sm font-semibold text-good">最佳成績 {best.score}/{best.total}</p>}
         </div>
-        <div>
-          <h3>Volume &amp; dB 音量與隔音</h3>
-          <p>取決於振動強弱，以分貝計量測；厚泡棉可吸音降噪。</p>
-        </div>
+        <Btn kind="accent" onClick={onStart}>開始挑戰</Btn>
       </div>
     </section>
+  );
+}
 
-    <div class="filter-bar">
-      <div class="tabs" id="filterTabs">
-        <button class="tab-btn active" onclick="setFilter('ALL', this)">全部 (34)</button>
-        <button class="tab-btn" onclick="setFilter('Section A', this)">Section A</button>
-        <button class="tab-btn" onclick="setFilter('Section B: Pitch', this)">Pitch</button>
-        <button class="tab-btn" onclick="setFilter('Section B: Volume', this)">Volume</button>
-        <button class="tab-btn" onclick="setFilter('Noise Control', this)">Noise Control</button>
-        <button class="tab-btn" onclick="setFilter('Part D: Investigation', this)">Investigation</button>
-      </div>
-      <button class="reset-btn" onclick="resetQuiz()">重新開始</button>
-    </div>
-
-    <div class="q-grid" id="quizGrid"></div>
-
-    <div class="summary-banner" id="summaryBanner">
-      <div>全部題目完成！Completed</div>
-      <div class="summary-score" id="summaryScore">0 / 34</div>
-      <p id="summaryDetail"></p>
-    </div>
-  </main>
-
-  <script>
-    const QUESTIONS = [
-  {
-    "id": 1,
-    "sec": "Section A",
-    "svgType": "wave",
-    "q": "Emma plucks a rubber band stretched around a box. What causes the sound she hears?",
-    "options": {
-      "A": "The movement of the rubber band",
-      "B": "The shape of the box",
-      "C": "The weight of the rubber band"
-    },
-    "ans": "A",
-    "exp_en": "Sounds are made when objects vibrate (move back and forth), making surrounding air particles vibrate and carry sound to our ears.",
-    "exp_zh": "聲音是由物體振動（來回移動）產生的，振動會帶動周圍空氣粒子並傳入耳中。"
-  },
-  {
-    "id": 2,
-    "sec": "Section A",
-    "svgType": "speaker",
-    "q": "A student places her hand on a speaker while music is playing. What will she most likely feel?",
-    "options": {
-      "A": "The speaker becoming heavier",
-      "B": "Air entering the speaker",
-      "C": "The speaker vibrating"
-    },
-    "ans": "C",
-    "exp_en": "A playing speaker produces sound through vibration, which you can feel directly by touch.",
-    "exp_zh": "播放音樂時喇叭會持續振動，用手觸摸最容易感受到振動。"
-  },
-  {
-    "id": 3,
-    "sec": "Section A",
-    "svgType": "wave",
-    "q": "Jack strikes a triangle and then holds it firmly with his hand. Why does the sound stop?",
-    "options": {
-      "A": "The triangle stops vibrating.",
-      "B": "The triangle becomes colder.",
-      "C": "The air particles move further apart."
-    },
-    "ans": "A",
-    "exp_en": "Holding the triangle stops its vibrations; without vibration, no new sound is produced.",
-    "exp_zh": "握住三角鐵會阻止其振動，一旦停止振動就不會再發出聲音。"
-  },
-  {
-    "id": 4,
-    "sec": "Section A",
-    "svgType": "particles",
-    "q": "Which statement best describes how sound travels through air?",
-    "options": {
-      "A": "Air particles travel together to our ears.",
-      "B": "Vibrations pass from particle to particle.",
-      "C": "Air particles remain still."
-    },
-    "ans": "B",
-    "exp_en": "In air, vibrations pass from one particle to the next to carry sound to our ears rather than particles flying all the way across.",
-    "exp_zh": "聲音在空氣中是以「粒子間依序傳遞振動」的方式前進，不是整團空氣粒子一路飛到耳朵。"
-  },
-  {
-    "id": 5,
-    "sec": "Section A",
-    "svgType": "water",
-    "q": "A swimmer hears a sound made underwater. What allows the sound to reach the swimmer?",
-    "options": {
-      "A": "Vibrations passing through water",
-      "B": "Light passing through water",
-      "C": "Changes in water temperature"
-    },
-    "ans": "A",
-    "exp_en": "Sound can travel through liquids; vibrations pass through water particles to the swimmer's ears.",
-    "exp_zh": "聲音能穿過液體，水中的振動會透過水分子傳到泳者的耳朵。"
-  },
-  {
-    "id": 6,
-    "sec": "Section A",
-    "svgType": "particles",
-    "q": "Sound travels through a metal rod and through air over the same distance. Which will carry the sound faster?",
-    "options": {
-      "A": "Air",
-      "B": "The metal rod",
-      "C": "Both at the same speed"
-    },
-    "ans": "B",
-    "exp_en": "Sound travels through solids, liquids, and gases, and particles in solids like metal are tightly packed so vibrations transfer fastest.",
-    "exp_zh": "固體粒子排列最緊密，因此金屬桿傳遞振動的速度比空氣快得多。"
-  },
-  {
-    "id": 7,
-    "sec": "Section A",
-    "svgType": "water",
-    "q": "Why does sound generally travel faster through water than through air?",
-    "options": {
-      "A": "Water particles are larger.",
-      "B": "Water particles are closer together.",
-      "C": "Water particles do not vibrate."
-    },
-    "ans": "B",
-    "exp_en": "As Chapter 7 notes, water particles are much closer together than air particles, passing vibrations over four times faster than in air.",
-    "exp_zh": "課文指出水分子比空氣粒子更緊密，能更快傳遞振動（水中聲速約為空氣的 4 倍以上）。"
-  },
-  {
-    "id": 8,
-    "sec": "Section A",
-    "svgType": "particles",
-    "q": "Why is sound unable to travel through a vacuum?",
-    "options": {
-      "A": "There are no particles to pass on vibrations.",
-      "B": "Sound travels too quickly.",
-      "C": "The pitch becomes too low."
-    },
-    "ans": "A",
-    "exp_en": "Sound needs matter (particles in solids, liquids, or gases) to pass vibrations; a vacuum has no particles.",
-    "exp_zh": "聲音需要物質粒子作為介質傳遞振動，真空中沒有粒子因此無法傳聲。"
-  },
-  {
-    "id": 9,
-    "sec": "Section A",
-    "svgType": "wave",
-    "q": "Lily hears music coming from the other side of a closed wooden door. What does this demonstrate?",
-    "options": {
-      "A": "Sound travels only through open spaces.",
-      "B": "Wood completely blocks sound.",
-      "C": "Sound can travel through solids."
-    },
-    "ans": "C",
-    "exp_en": "Just like knocking on a wooden table in Section A, sound vibrations can travel through solid wood.",
-    "exp_zh": "如同課文敲擊木桌的實驗，聲音可以穿過固體（木門）傳到另一側。"
-  },
-  {
-    "id": 10,
-    "sec": "Section A",
-    "svgType": "wave",
-    "q": "Which statement correctly describes sound?",
-    "options": {
-      "A": "It is a form of energy.",
-      "B": "It is a type of matter.",
-      "C": "It is a form of light."
-    },
-    "ans": "A",
-    "exp_en": "Sound is a form of energy carried by vibrations through matter, not matter or light itself.",
-    "exp_zh": "聲音是一種靠振動傳遞的能量形式，不是物質，也不是光。"
-  },
-  {
-    "id": 11,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchHigh",
-    "q": "A machine produces a sound that gradually becomes higher in pitch. How are its vibrations changing?",
-    "options": {
-      "A": "They are becoming weaker.",
-      "B": "They are becoming slower.",
-      "C": "They are becoming faster."
-    },
-    "ans": "C",
-    "exp_en": "Pitch depends on the speed of vibrations: faster vibrations produce a higher-pitched sound.",
-    "exp_zh": "音高取決於振動快慢；振動越來越快時，音高會升高。"
-  },
-  {
-    "id": 12,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchLow",
-    "q": "Three objects vibrate at different rates. Which produces the lowest note?",
-    "options": {
-      "A": "300 vibrations per second",
-      "B": "500 vibrations per second",
-      "C": "100 vibrations per second"
-    },
-    "ans": "C",
-    "exp_en": "Slower vibrations (fewer vibrations per second, 100/s) produce a lower-pitched note.",
-    "exp_zh": "每秒振動次數最少（100 次）代表振動最慢，音高最低。"
-  },
-  {
-    "id": 13,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchHigh",
-    "q": "Ben makes two sounds with the same volume but different pitches. What must be different?",
-    "options": {
-      "A": "The strength of vibrations",
-      "B": "The distance from the listener",
-      "C": "The speed of vibrations"
-    },
-    "ans": "C",
-    "exp_en": "Pitch depends on the speed of vibrations, whereas volume depends on the strength of vibrations.",
-    "exp_zh": "音高由「振動快慢」決定，音量由「振動強弱」決定；音量相同但音高不同，必是振動速度不同。"
-  },
-  {
-    "id": 14,
-    "sec": "Section B: Pitch",
-    "svgType": "string",
-    "q": "Two strings have the same thickness and tightness but different lengths. Which string will usually produce a higher note when plucked?",
-    "options": {
-      "A": "The shorter string",
-      "B": "The longer string",
-      "C": "Both produce the same note."
-    },
-    "ans": "A",
-    "exp_en": "As shown in the violin example in Chapter 7, shortening the vibrating string makes it vibrate faster and raises pitch.",
-    "exp_zh": "如同課文小提琴指按琴弦縮短振動長度的原理，較短的弦振動更快、音高較高。"
-  },
-  {
-    "id": 15,
-    "sec": "Section B: Pitch",
-    "svgType": "string",
-    "q": "Amy wants to make a lower note using a ruler hanging over the edge of a desk. What should she do?",
-    "options": {
-      "A": "Make the hanging part shorter.",
-      "B": "Make the hanging part longer.",
-      "C": "Press it more gently."
-    },
-    "ans": "B",
-    "exp_en": "A longer overhanging part vibrates more slowly, creating a lower-pitched sound (similar to the longest xylophone bar).",
-    "exp_zh": "尺伸出桌緣越長，振動越慢，音高越低（類似木琴最長音條）。"
-  },
-  {
-    "id": 16,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchHigh",
-    "q": "A musician plays two notes. The first note has faster vibrations than the second note. Which statement is correct?",
-    "options": {
-      "A": "The first note has a higher pitch.",
-      "B": "The second note has a higher pitch.",
-      "C": "The first note must be louder."
-    },
-    "ans": "A",
-    "exp_en": "Faster vibrations yield higher pitch; loudness depends on vibration strength, not speed alone.",
-    "exp_zh": "振動較快代表音高較高；音量大小取決於振動強弱，不一定較大聲。"
-  },
-  {
-    "id": 17,
-    "sec": "Section B: Pitch",
-    "svgType": "string",
-    "q": "A student makes an instrument using two identical tubes of different lengths. Which tube will generally produce a lower note when blown in the same way?",
-    "options": {
-      "A": "The shorter tube",
-      "B": "The longer tube",
-      "C": "Both produce the same note."
-    },
-    "ans": "B",
-    "exp_en": "As in the clarinet explanation in Chapter 7, changing tube/air-column length changes pitch; a longer tube gives a lower note.",
-    "exp_zh": "如同課文豎笛/單簧管改變管長會改變音高，較長的管子通常發出較低的音。"
-  },
-  {
-    "id": 18,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchHigh",
-    "q": "A sound changes from a deep note to a high note without becoming louder. Which property has changed?",
-    "options": {
-      "A": "Volume",
-      "B": "Pitch",
-      "C": "Strength of vibrations"
-    },
-    "ans": "B",
-    "exp_en": "Pitch is the highness or lowness of a sound, so moving from deep (low) to high is a change in pitch.",
-    "exp_zh": "音高指聲音的高低；從低沉轉為高亢改變的是「音高（Pitch）」。"
-  },
-  {
-    "id": 19,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchLow",
-    "q": "Which pair of words describes the pitch of a sound?",
-    "options": {
-      "A": "High and low",
-      "B": "Loud and quiet",
-      "C": "Strong and weak"
-    },
-    "ans": "A",
-    "exp_en": "Science Words define pitch as the amount of highness or lowness of a sound.",
-    "exp_zh": "課文 Science Words 定義 pitch 為聲音的高低（high / low）。"
-  },
-  {
-    "id": 20,
-    "sec": "Section B: Pitch",
-    "svgType": "pitchLow",
-    "q": "A vibrating object begins to vibrate more slowly, but the strength of its vibrations stays the same. What happens to its pitch?",
-    "options": {
-      "A": "It becomes louder.",
-      "B": "Its pitch becomes lower.",
-      "C": "Its pitch becomes higher."
-    },
-    "ans": "B",
-    "exp_en": "Slower vibrations lower the pitch, while unchanged vibration strength keeps volume steady.",
-    "exp_zh": "振動變慢會使音高降低；振動強度不變則音量維持相近。"
-  },
-  {
-    "id": 21,
-    "sec": "Section B: Volume",
-    "svgType": "volume",
-    "q": "Daniel taps a drum gently and then strikes it harder. What causes the second sound to be louder?",
-    "options": {
-      "A": "Stronger vibrations",
-      "B": "Slower vibrations",
-      "C": "Weaker vibrations"
-    },
-    "ans": "A",
-    "exp_en": "Striking harder creates stronger vibrations, which produces a louder sound (as in knocking on a door in Chapter 7).",
-    "exp_zh": "用力敲擊會產生更強的振動，因此聲音更大聲（呼應課文敲門實驗）。"
-  },
-  {
-    "id": 22,
-    "sec": "Section B: Volume",
-    "svgType": "meter",
-    "q": "A sound meter records three sounds. Which reading represents the quietest sound?",
-    "options": {
-      "A": "75 dB",
-      "B": "60 dB",
-      "C": "35 dB"
-    },
-    "ans": "C",
-    "exp_en": "Volume is measured in decibels (dB); 35 dB is the lowest reading and therefore the quietest.",
-    "exp_zh": "音量單位為分貝（dB），數值越小越安靜，35 dB 最安靜。"
-  },
-  {
-    "id": 23,
-    "sec": "Section B: Volume",
-    "svgType": "speaker",
-    "q": "Sarah turns down the volume of her music without changing the song. What happens to the vibrations produced by the speaker?",
-    "options": {
-      "A": "They become stronger.",
-      "B": "They become weaker.",
-      "C": "They become faster."
-    },
-    "ans": "B",
-    "exp_en": "Lower volume corresponds to weaker vibrations of the speaker.",
-    "exp_zh": "降低音量代表喇叭的振動變弱。"
-  },
-  {
-    "id": 24,
-    "sec": "Section B: Volume",
-    "svgType": "meter",
-    "q": "A student records Library: 30 dB, Classroom: 55 dB, Playground: 80 dB. What is she most likely investigating?",
-    "options": {
-      "A": "Temperature in different places",
-      "B": "Pitch of sounds in different places",
-      "C": "Volume of sounds in different places"
-    },
-    "ans": "C",
-    "exp_en": "Decibel (dB) readings from a sound meter measure the volume (loudness or quietness) of sounds.",
-    "exp_zh": "分貝計量測的是各地聲音的「音量（大小聲／喧嘩程度）」。"
-  },
-  {
-    "id": 25,
-    "sec": "Section B: Volume",
-    "svgType": "meter",
-    "q": "A student wants to compare the noise levels in three classrooms. Which method is most suitable?",
-    "options": {
-      "A": "Count the students.",
-      "B": "Record the sound meter readings.",
-      "C": "Measure the temperature."
-    },
-    "ans": "B",
-    "exp_en": "A sound meter measures sound volume in decibels objectively, as taught on page 114.",
-    "exp_zh": "課文第 114 頁說明可用分貝計（sound meter）客觀測量並比較音量。"
-  },
-  {
-    "id": 26,
-    "sec": "Section B: Volume",
-    "svgType": "volume",
-    "q": "Kevin plucks the same string twice. He wants the second sound to be quieter. What should he do?",
-    "options": {
-      "A": "Pluck the string more gently.",
-      "B": "Pluck the string more forcefully.",
-      "C": "Make the string shorter."
-    },
-    "ans": "A",
-    "exp_en": "Plucking gently produces weaker vibrations and a quieter sound; changing length mainly changes pitch.",
-    "exp_zh": "輕撥弦會讓振動變弱、音量變小；改變長度主要影響的是音高。"
-  },
-  {
-    "id": 27,
-    "sec": "Section B: Volume",
-    "svgType": "volume",
-    "q": "Two sounds have the same pitch, but Sound X is louder than Sound Y. What can we conclude about Sound X?",
-    "options": {
-      "A": "It has stronger vibrations.",
-      "B": "It has faster vibrations.",
-      "C": "It has weaker vibrations."
-    },
-    "ans": "A",
-    "exp_en": "At equal pitch, greater loudness means stronger vibrations.",
-    "exp_zh": "音高相同時，聲音較大代表振動較強。"
-  },
-  {
-    "id": 28,
-    "sec": "Section B: Volume",
-    "svgType": "meter",
-    "q": "A sound meter reading changes from 45 dB to 70 dB. What does this tell us?",
-    "options": {
-      "A": "The sound has a lower pitch.",
-      "B": "The sound has a higher pitch.",
-      "C": "The sound has become louder."
-    },
-    "ans": "C",
-    "exp_en": "A higher decibel reading (45 dB to 70 dB) means the sound volume has increased (louder).",
-    "exp_zh": "分貝數從 45 dB 升至 70 dB，表示音量變大（更吵／更大聲）。"
-  },
-  {
-    "id": 29,
-    "sec": "Noise Control",
-    "svgType": "foam",
-    "q": "Which material would be most suitable for covering the walls of a music practice room to absorb sound?",
-    "options": {
-      "A": "Thin metal sheets",
-      "B": "Hard glass panels",
-      "C": "Thick sound absorbing foam"
-    },
-    "ans": "C",
-    "exp_en": "Thick sound-absorbing foam reduces reflections and noise, whereas hard/thin surfaces reflect more sound.",
-    "exp_zh": "厚吸音泡棉能吸收聲波、減少反射；金屬與玻璃表面較硬，容易反射聲音。"
-  },
-  {
-    "id": 30,
-    "sec": "Noise Control",
-    "svgType": "foam",
-    "q": "Why do people use soundproofing materials in recording studios?",
-    "options": {
-      "A": "To reduce unwanted sounds",
-      "B": "To produce higher pitches",
-      "C": "To increase the speed of sound"
-    },
-    "ans": "A",
-    "exp_en": "Problem-based Learning (p. 115) notes soundproofing keeps unwanted noise out and controls noise around us.",
-    "exp_zh": "課文第 115 頁指出隔音材料可阻隔外界交通或施工等不需要的噪音。"
-  },
-  {
-    "id": 31,
-    "sec": "Part D: Investigation",
-    "svgType": "lab",
-    "q": "Students investigate how the length of a string affects its pitch. What should they change?",
-    "options": {
-      "A": "The thickness of the string",
-      "B": "The force used to pluck the string",
-      "C": "The length of the string"
-    },
-    "ans": "C",
-    "exp_en": "To test string length's effect on pitch fairly, vary only the length while keeping thickness and plucking force consistent.",
-    "exp_zh": "公平實驗中要改變測試的自變項（琴弦長度），厚度與撥弦力道應保持一致。"
-  },
-  {
-    "id": 32,
-    "sec": "Part D: Investigation",
-    "svgType": "lab",
-    "q": "Students investigate how the force used to strike a drum affects its volume. Which should they keep the same?",
-    "options": {
-      "A": "The force used to strike the drum",
-      "B": "The sound meter readings",
-      "C": "The distance from the sound meter"
-    },
-    "ans": "C",
-    "exp_en": "Keep the distance from the sound meter constant so distance does not distort volume measurements.",
-    "exp_zh": "測量音量時需固定與分貝計的距離，避免距離改變干擾結果。"
-  },
-  {
-    "id": 33,
-    "sec": "Part D: Investigation",
-    "svgType": "lab",
-    "q": "Object X (Fast, Weak), Object Y (Slow, Strong), Object Z (Slow, Weak). Which object produces a high-pitched but quiet sound?",
-    "options": {
-      "A": "Object X",
-      "B": "Object Y",
-      "C": "Object Z"
-    },
-    "ans": "A",
-    "exp_en": "Fast vibrations give high pitch; weak vibrations give quiet volume — matching Object X.",
-    "exp_zh": "振動快＝高音高，振動弱＝小音量，符合 Object X。"
-  },
-  {
-    "id": 34,
-    "sec": "Part D: Investigation",
-    "svgType": "foam",
-    "q": "A student places a ringing alarm clock inside a box lined with thick foam. The sound becomes quieter outside the box. Why?",
-    "options": {
-      "A": "Less sound reaches the listener.",
-      "B": "The alarm clock vibrates faster.",
-      "C": "The pitch of the alarm increases."
-    },
-    "ans": "A",
-    "exp_en": "Thick foam absorbs sound energy, so less sound passes outside to the listener.",
-    "exp_zh": "厚泡棉吸收了部分聲能，傳到外面的聲音減少，因此聽起來較小聲。"
-  }
-];
-    const SVGS = {
-      wave: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12H6L10 4L15 20L20 6L25 18L28 12H32" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      speaker: `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><path d="M4 10H9L16 5V21L9 16H4V10Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8"/><path d="M20 9C22 11 22 15 20 17M23 6C26 9.5 26 16.5 23 20" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-      particles: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><circle cx="6" cy="12" r="2.5" fill="#4f46e5"/><circle cx="13" cy="8" r="2.5" fill="#6366f1"/><circle cx="17" cy="15" r="2.5" fill="#0ea5e9"/><circle cx="23" cy="10" r="2.5" fill="#4f46e5"/><circle cx="28" cy="14" r="2.5" fill="#0ea5e9"/></svg>`,
-      water: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 9C6 5 10 13 14 9C18 5 22 13 26 9C29 6 31 8 32 9" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round"/><path d="M2 16C6 12 10 20 14 16C18 12 22 20 26 16C29 13 31 15 32 16" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>`,
-      pitchHigh: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12C4 3 6 3 8 12C10 21 12 21 14 12C16 3 18 3 20 12C22 21 24 21 26 12C28 3 30 3 32 12" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/></svg>`,
-      pitchLow: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12C7 3 12 3 17 12C22 21 27 21 32 12" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-      string: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><line x1="3" y1="6" x2="31" y2="6" stroke="#64748b" stroke-width="1.8"/><line x1="3" y1="12" x2="23" y2="12" stroke="#4f46e5" stroke-width="2.4"/><line x1="3" y1="18" x2="15" y2="18" stroke="#0ea5e9" stroke-width="2.8"/></svg>`,
-      volume: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12L7 4L13 20L19 2L25 22L30 12" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      meter: `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><rect x="7" y="4" width="16" height="19" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><rect x="10" y="7" width="10" height="5" rx="1" fill="#a7f3d0"/><circle cx="15" cy="17" r="2.2" fill="#059669"/></svg>`,
-      foam: `<svg width="32" height="24" viewBox="0 0 32 24" fill="none"><rect x="4" y="5" width="24" height="14" rx="3" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/><circle cx="10" cy="10" r="1.5" fill="#4f46e5"/><circle cx="16" cy="14" r="1.5" fill="#4f46e5"/><circle cx="22" cy="10" r="1.5" fill="#4f46e5"/></svg>`,
-      lab: `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><path d="M12 4H18M13 4V11L7 21H23L17 11V4" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    };
-
-    const state = {}; // qId -> pickedKey
-    let currentFilter = 'ALL';
-    let seconds = 0;
-    const timer = setInterval(() => {
-      if (Object.keys(state).length < QUESTIONS.length) {
-        seconds++;
-        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const s = String(seconds % 60).padStart(2, '0');
-        document.getElementById('timerBadge').textContent = `${m}:${s}`;
-      }
-    }, 1000);
-
-    function setFilter(sec, el) {
-      currentFilter = sec;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
-      render();
-    }
-
-    function updateHUD() {
-      const answered = Object.keys(state).length;
-      const ok = Object.entries(state).filter(([id, k]) => QUESTIONS.find(q => q.id == id).ans === k).length;
-      const bad = answered - ok;
-      document.getElementById('progBadge').textContent = `進度：${answered} / ${QUESTIONS.length}`;
-      document.getElementById('okBadge').textContent = `答對：${ok}`;
-      document.getElementById('badBadge').textContent = `答錯：${bad}`;
-      document.getElementById('progressFill').style.width = `${(answered / QUESTIONS.length) * 100}%`;
-
-      const banner = document.getElementById('summaryBanner');
-      if (answered === QUESTIONS.length) {
-        const pct = Math.round((ok / QUESTIONS.length) * 100);
-        document.getElementById('summaryScore').textContent = `${ok} / ${QUESTIONS.length} (${pct}%)`;
-        document.getElementById('summaryDetail').textContent = `作答時間：${document.getElementById('timerBadge').textContent}`;
-        banner.classList.add('show');
-      } else {
-        banner.classList.remove('show');
-      }
-    }
-
-    function answer(qId, key) {
-      if (state[qId]) return;
-      state[qId] = key;
-      const item = QUESTIONS.find(q => q.id === qId);
-      const isOk = key === item.ans;
-      const card = document.getElementById(`card-${qId}`);
-      card.classList.add(isOk ? 'is-correct' : 'is-wrong');
-
-      ['A', 'B', 'C'].forEach(k => {
-        const btn = document.getElementById(`opt-${qId}-${k}`);
-        btn.disabled = true;
-        if (k === item.ans) btn.classList.add('correct');
-        else if (k === key) btn.classList.add('wrong');
-        else btn.classList.add('dimmed');
-      });
-
-      const fb = document.getElementById(`fb-${qId}`);
-      fb.className = `feedback show ${isOk ? 'ok' : 'bad'}`;
-      fb.innerHTML = `
-        <div class="fb-title">${isOk ? '✓ 答對了！Correct' : `✗ 答錯了，正確答案是 ${item.ans}`}</div>
-        <div class="exp-en"><strong>EN:</strong> ${item.exp_en}</div>
-        <div class="exp-zh"><strong>中文：</strong>${item.exp_zh}</div>
-      `;
-      updateHUD();
-    }
-
-    function render() {
-      const grid = document.getElementById('quizGrid');
-      grid.innerHTML = '';
-      const list = currentFilter === 'ALL' ? QUESTIONS : QUESTIONS.filter(q => q.sec === currentFilter);
-      list.forEach(item => {
-        const picked = state[item.id];
-        const card = document.createElement('article');
-        card.className = 'q-card' + (picked ? (picked === item.ans ? ' is-correct' : ' is-wrong') : '');
-        card.id = `card-${item.id}`;
-        const opts = Object.entries(item.options).map(([k, v]) => {
-          let cls = 'opt-btn';
-          if (picked) {
-            if (k === item.ans) cls += ' correct';
-            else if (k === picked) cls += ' wrong';
-            else cls += ' dimmed';
-          }
-          return `<button type="button" class="${cls}" id="opt-${item.id}-${k}" ${picked ? 'disabled' : ''} onclick="answer(${item.id}, '${k}')">
-            <span class="opt-key">${k}</span><span>${v}</span>
-          </button>`;
-        }).join('');
-        const fbShow = picked ? `show ${picked === item.ans ? 'ok' : 'bad'}` : '';
-        const fbHtml = picked ? `
-          <div class="fb-title">${picked === item.ans ? '✓ 答對了！Correct' : `✗ 答錯了，正確答案是 ${item.ans}`}</div>
-          <div class="exp-en"><strong>EN:</strong> ${item.exp_en}</div>
-          <div class="exp-zh"><strong>中文：</strong>${item.exp_zh}</div>
-        ` : '';
-        card.innerHTML = `
-          <div class="q-head">
-            <span class="q-meta">Q${item.id} · ${item.sec}</span>
-            <div class="q-svg-wrap" aria-hidden="true">${SVGS[item.svgType] || SVGS.wave}</div>
+function Home({best, noteCount, start, openNotes, practiceNotes, openKey}) {
+  return (
+    <div className="pb-10 pt-6">
+      <div className="blueprint relative overflow-hidden rounded-3xl border border-line p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <Chip className="bg-primarysoft text-primary">{CFG.hero.chip}</Chip>
+            <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight sm:text-5xl" style={{textWrap:'balance'}}>{CFG.hero.title}</h1>
+            <p className="mt-2 text-muted">{CFG.hero.sub}</p>
           </div>
-          <p class="q-text">${item.q}</p>
-          <div class="options">${opts}</div>
-          <div class="feedback ${fbShow}" id="fb-${item.id}">${fbHtml}</div>
-        `;
-        grid.appendChild(card);
-      });
-      updateHUD();
-    }
+          <div className="shrink-0"><Mascot/></div>
+        </div>
+        <p className="mt-5 max-w-lg text-ink">{CFG.hero.intro}</p>
+      </div>
 
-    function resetQuiz() {
-      Object.keys(state).forEach(k => delete state[k]);
-      seconds = 0;
-      document.getElementById('timerBadge').textContent = '00:00';
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      {CFG.keypoints && (
+        <button onClick={openKey} className="mt-6 flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left transition hover:border-primary active:scale-[.99]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accentsoft"><Icon name="notes" size={40}/></div>
+          <div className="min-w-0">
+            <Chip className="bg-accentsoft text-accenttext">KEY POINTS</Chip>
+            <div className="mt-1 font-display text-lg font-extrabold">重點整理</div>
+            <div className="text-sm text-muted">先看課文重點與單字，再做題目</div>
+          </div>
+        </button>
+      )}
 
-    render();
-  </script>
+      <div className="mt-6 flex flex-col gap-3">
+        {FULLS.map(f => <FullCard key={f.key} f={f} best={best[f.key]} onStart={() => start({key:f.key, title:f.title, secs:f.secs})}/>)}
+      </div>
+
+      {GROUPS.map(g => (
+        <div key={g.tag}>
+          <h2 className="mt-8 font-display text-xl font-extrabold">{g.title}</h2>
+          <p className="text-sm text-muted">{g.sub}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {g.mods.map(s => <UnitCard key={s} sec={SEC[s]} best={best} onStart={() => start({key:s, title:SEC[s].code + ' ' + SEC[s].en, secs:[s]})}/>)}
+          </div>
+        </div>
+      ))}
+
+      <section className="mt-8 rounded-2xl border border-line bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-xl font-extrabold">錯題筆記</h2>
+            <p className="text-sm text-muted">{noteCount>0 ? `目前收藏 ${noteCount} 題，答對後可從筆記移除。` : '還沒有錯題。答錯的題目會自動收進來。'}</p>
+          </div>
+          <div className="flex gap-2">
+            <Btn kind="ghost" onClick={openNotes}>查看筆記</Btn>
+            <Btn onClick={practiceNotes} disabled={noteCount===0}>只重練錯題</Btn>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function KeyPoints({onBack, start}) {
+  return (
+    <div className="pb-10 pt-6">
+      <button onClick={onBack} className="mb-3 rounded-lg px-2 py-1 text-sm font-semibold text-muted hover:text-ink">← 回首頁</button>
+      <div className="blueprint rounded-3xl border border-line p-6">
+        <Chip className="bg-accentsoft text-accenttext">KEY POINTS</Chip>
+        <h1 className="mt-2 font-display text-3xl font-extrabold">重點整理</h1>
+        <p className="mt-1 text-muted">先把重點看過一遍，再到首頁挑戰各單元。</p>
+      </div>
+      <div className="nt mt-4" dangerouslySetInnerHTML={{__html: notesHTML()}}/>
+      <h2 className="mt-8 font-display text-xl font-extrabold">看完重點，開始測驗</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {ORDER.map(s => <Btn key={s} kind="ghost" className="!justify-start text-left" onClick={() => start({key:s, title:SEC[s].code + ' ' + SEC[s].en, secs:[s]})}>
+          <Icon name={SEC[s].icon} size={30}/><span className="min-w-0 truncate">{SEC[s].code} {SEC[s].en}</span></Btn>)}
+      </div>
+    </div>
+  );
+}
+
+function Notebook({notes, onBack, onRemove, onClear, onPractice}) {
+  const ids = Object.keys(notes).filter(id => QBY[id]);
+  const [confirmClear, setConfirmClear] = useState(false);
+  return (
+    <div className="pb-10 pt-6">
+      <button onClick={onBack} className="mb-3 rounded-lg px-2 py-1 text-sm font-semibold text-muted hover:text-ink">← 回首頁</button>
+      <div className="blueprint rounded-3xl border border-line p-6">
+        <h1 className="font-display text-3xl font-extrabold">錯題筆記</h1>
+        <p className="mt-1 text-muted">共 {ids.length} 題。先讀解析，再按「只重練錯題」。</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Btn onClick={onPractice} disabled={ids.length===0}>只重練錯題</Btn>
+          {!confirmClear
+            ? <Btn kind="ghost" onClick={() => setConfirmClear(true)} disabled={ids.length===0}>清空筆記</Btn>
+            : <><Btn kind="ghost" onClick={() => setConfirmClear(false)}>取消</Btn><Btn className="!bg-bad" onClick={() => { onClear(); setConfirmClear(false); }}>確定清空</Btn></>}
+        </div>
+      </div>
+      {ids.length===0 && <p className="mt-6 rounded-2xl border border-line bg-card p-5 text-muted">目前沒有錯題。去挑戰一個單元，答錯的題目會自動出現在這裡。</p>}
+      {ORDER.map(s => {
+        const list = QS[s].filter(q => notes[q.id]);
+        if(!list.length) return null;
+        return (
+          <section key={s} className="mt-7">
+            <h2 className="font-display text-lg font-extrabold">{SEC[s].code} <span className="text-base font-semibold text-muted">{SEC[s].zh}</span></h2>
+            <div className="mt-3 flex flex-col gap-3">
+              {list.map(q => <NoteCard key={q.id} q={q} sec={SEC[s]} yours={notes[q.id].last} count={notes[q.id].n} onRemove={() => onRemove(q.id)}/>)}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function App() {
+  const [view, setView] = useState('home');
+  const [session, setSession] = useState(null);
+  const [notes, setNotes] = useState(() => load(CFG.lsNotes, {}));
+  const [best, setBest] = useState(() => load(CFG.lsBest, {}));
+  useEffect(() => { save(CFG.lsNotes, notes); }, [notes]);
+  useEffect(() => { save(CFG.lsBest, best); }, [best]);
+
+  const begin = (cfg) => {
+    const run = (n) => {
+      const parts = cfg.secs.map(s => ({ sec:SEC[s], qs: (cfg.only ? QS[s].filter(q => cfg.only[q.id]) : QS[s]).map(shuffleQ) })).filter(p => p.qs.length);
+      setSession({ ...cfg, parts, runId:n, retry: () => run(n+1) });
+    };
+    run(1); setView('quiz');
+  };
+  const start = (cfg) => begin({ mode:'unit', ...cfg });
+  const practiceNotes = () => begin({ key:'notes', title:'錯題重練', mode:'notes', secs:ORDER, only:notes });
+
+  const onRecord = (q, status, yours) => {
+    if(status !== 'right') setNotes(n => ({...n, [q.id]: { n:((n[q.id]&&n[q.id].n)||0)+1, last:yours, at:Date.now() }}));
+    else if(session && session.mode==='notes') setNotes(n => { const c={...n}; delete c[q.id]; return c; });
+  };
+  const onFinish = (key, score, total) => {
+    if(key==='notes') return;
+    setBest(b => (!b[key] || score/total > b[key].score/b[key].total) ? {...b, [key]:{score,total}} : b);
+  };
+  const removeNote = id => setNotes(n => { const c={...n}; delete c[id]; return c; });
+  const count = Object.keys(notes).filter(id => QBY[id]).length;
+
+  if(view==='quiz' && session) return <Quiz key={session.runId + session.key} session={session} onHome={() => setView('home')} onRecord={onRecord} onFinish={onFinish} onNotes={() => setView('notes')}/>;
+  if(view==='notes') return <Notebook notes={notes} onBack={() => setView('home')} onRemove={removeNote} onClear={() => setNotes({})} onPractice={practiceNotes}/>;
+  if(view==='key') return <KeyPoints onBack={() => setView('home')} start={start}/>;
+  return <Home best={best} noteCount={count} start={start} openNotes={() => setView('notes')} practiceNotes={practiceNotes} openKey={() => setView('key')}/>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
 </body>
 </html>
