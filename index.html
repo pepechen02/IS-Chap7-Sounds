@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 5 IS Chapter 7: Sounds — 即時對答互動測驗</title>
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --bg2: #f0f9ff;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --accent: #0ea5e9;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -10px rgba(79, 70, 229, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+      color: #fff;
+      padding: 28px 20px 34px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.01em; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .hud-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .badge.ok { background: var(--success-bg); color: var(--success); }
+    .badge.bad { background: var(--danger-bg); color: var(--danger); }
+    .badge.prog { background: var(--primary-light); color: var(--primary); }
+    .progress-track {
+      max-width: 960px;
+      margin: 8px auto 0;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s ease;
+    }
+    main {
+      max-width: 960px;
+      margin: 22px auto 60px;
+      padding: 0 16px;
+    }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .concept-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: var(--shadow);
+    }
+    .concept-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .concept-card h3 { margin: 0 0 4px; font-size: 0.96rem; color: var(--primary); }
+    .concept-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .reset-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #f8fafc; }
+    .q-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .q-card.is-correct { border-color: var(--success); }
+    .q-card.is-wrong { border-color: var(--danger); }
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .q-svg-wrap {
+      width: 48px;
+      height: 40px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .q-text {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #064e3b;
+      font-weight: 700;
+    }
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #881337;
+    }
+    .opt-btn.dimmed {
+      opacity: 0.58;
+    }
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct .opt-key { background: var(--success); color: #fff; }
+    .opt-btn.wrong .opt-key { background: var(--danger); color: #fff; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: #064e3b; border: 1px solid #a7f3d0; }
+    .feedback.bad { background: var(--danger-bg); color: #881337; border: 1px solid #fecdd3; }
+    .fb-title { font-weight: 800; margin-bottom: 4px; }
+    .exp-en, .exp-zh { margin-top: 4px; }
+    .summary-banner {
+      display: none;
+      margin-top: 24px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .summary-banner.show { display: block; }
+    .summary-score { font-size: 2.3rem; font-weight: 900; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <svg width="72" height="44" viewBox="0 0 72 44" fill="none" aria-hidden="true">
+        <path d="M4 22H12L18 8L26 36L34 12L42 32L50 16L56 26L60 22H68" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>Grade 5 IS Chapter 7: Sounds</h1>
+      <p>點選答案立即對答案並顯示中英雙語課文解析（共 34 題）</p>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-inner">
+      <div class="badges">
+        <span class="badge prog" id="progBadge">進度：0 / 34</span>
+        <span class="badge ok" id="okBadge">答對：0</span>
+        <span class="badge bad" id="badBadge">答錯：0</span>
+      </div>
+      <span class="badge" id="timerBadge">00:00</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <main>
+    <section class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M2 12H5L8 4L12 20L16 8L19 12H22" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Vibration &amp; Media 振動與介質</h3>
+          <p>固體傳聲最快；水中速度超過空氣 4 倍；真空無粒子無法傳聲。</p>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 16C5 6 7 6 9 16C11 6 13 6 15 16C17 6 19 6 21 16" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Pitch 音高</h3>
+          <p>取決於振動快慢：越快音越高；短弦／短管通常音較高。</p>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="3" width="12" height="18" rx="3" stroke="#059669" stroke-width="2"/>
+            <path d="M9 9H15M9 14H15" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Volume &amp; dB 音量與隔音</h3>
+          <p>取決於振動強弱，以分貝計量測；厚泡棉可吸音降噪。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="tabs" id="filterTabs">
+        <button class="tab-btn active" onclick="setFilter('ALL', this)">全部 (34)</button>
+        <button class="tab-btn" onclick="setFilter('Section A', this)">Section A</button>
+        <button class="tab-btn" onclick="setFilter('Section B: Pitch', this)">Pitch</button>
+        <button class="tab-btn" onclick="setFilter('Section B: Volume', this)">Volume</button>
+        <button class="tab-btn" onclick="setFilter('Noise Control', this)">Noise Control</button>
+        <button class="tab-btn" onclick="setFilter('Part D: Investigation', this)">Investigation</button>
+      </div>
+      <button class="reset-btn" onclick="resetQuiz()">重新開始</button>
+    </div>
+
+    <div class="q-grid" id="quizGrid"></div>
+
+    <div class="summary-banner" id="summaryBanner">
+      <div>全部題目完成！Completed</div>
+      <div class="summary-score" id="summaryScore">0 / 34</div>
+      <p id="summaryDetail"></p>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+  {
+    "id": 1,
+    "sec": "Section A",
+    "svgType": "wave",
+    "q": "Emma plucks a rubber band stretched around a box. What causes the sound she hears?",
+    "options": {
+      "A": "The movement of the rubber band",
+      "B": "The shape of the box",
+      "C": "The weight of the rubber band"
+    },
+    "ans": "A",
+    "exp_en": "Sounds are made when objects vibrate (move back and forth), making surrounding air particles vibrate and carry sound to our ears.",
+    "exp_zh": "聲音是由物體振動（來回移動）產生的，振動會帶動周圍空氣粒子並傳入耳中。"
+  },
+  {
+    "id": 2,
+    "sec": "Section A",
+    "svgType": "speaker",
+    "q": "A student places her hand on a speaker while music is playing. What will she most likely feel?",
+    "options": {
+      "A": "The speaker becoming heavier",
+      "B": "Air entering the speaker",
+      "C": "The speaker vibrating"
+    },
+    "ans": "C",
+    "exp_en": "A playing speaker produces sound through vibration, which you can feel directly by touch.",
+    "exp_zh": "播放音樂時喇叭會持續振動，用手觸摸最容易感受到振動。"
+  },
+  {
+    "id": 3,
+    "sec": "Section A",
+    "svgType": "wave",
+    "q": "Jack strikes a triangle and then holds it firmly with his hand. Why does the sound stop?",
+    "options": {
+      "A": "The triangle stops vibrating.",
+      "B": "The triangle becomes colder.",
+      "C": "The air particles move further apart."
+    },
+    "ans": "A",
+    "exp_en": "Holding the triangle stops its vibrations; without vibration, no new sound is produced.",
+    "exp_zh": "握住三角鐵會阻止其振動，一旦停止振動就不會再發出聲音。"
+  },
+  {
+    "id": 4,
+    "sec": "Section A",
+    "svgType": "particles",
+    "q": "Which statement best describes how sound travels through air?",
+    "options": {
+      "A": "Air particles travel together to our ears.",
+      "B": "Vibrations pass from particle to particle.",
+      "C": "Air particles remain still."
+    },
+    "ans": "B",
+    "exp_en": "In air, vibrations pass from one particle to the next to carry sound to our ears rather than particles flying all the way across.",
+    "exp_zh": "聲音在空氣中是以「粒子間依序傳遞振動」的方式前進，不是整團空氣粒子一路飛到耳朵。"
+  },
+  {
+    "id": 5,
+    "sec": "Section A",
+    "svgType": "water",
+    "q": "A swimmer hears a sound made underwater. What allows the sound to reach the swimmer?",
+    "options": {
+      "A": "Vibrations passing through water",
+      "B": "Light passing through water",
+      "C": "Changes in water temperature"
+    },
+    "ans": "A",
+    "exp_en": "Sound can travel through liquids; vibrations pass through water particles to the swimmer's ears.",
+    "exp_zh": "聲音能穿過液體，水中的振動會透過水分子傳到泳者的耳朵。"
+  },
+  {
+    "id": 6,
+    "sec": "Section A",
+    "svgType": "particles",
+    "q": "Sound travels through a metal rod and through air over the same distance. Which will carry the sound faster?",
+    "options": {
+      "A": "Air",
+      "B": "The metal rod",
+      "C": "Both at the same speed"
+    },
+    "ans": "B",
+    "exp_en": "Sound travels through solids, liquids, and gases, and particles in solids like metal are tightly packed so vibrations transfer fastest.",
+    "exp_zh": "固體粒子排列最緊密，因此金屬桿傳遞振動的速度比空氣快得多。"
+  },
+  {
+    "id": 7,
+    "sec": "Section A",
+    "svgType": "water",
+    "q": "Why does sound generally travel faster through water than through air?",
+    "options": {
+      "A": "Water particles are larger.",
+      "B": "Water particles are closer together.",
+      "C": "Water particles do not vibrate."
+    },
+    "ans": "B",
+    "exp_en": "As Chapter 7 notes, water particles are much closer together than air particles, passing vibrations over four times faster than in air.",
+    "exp_zh": "課文指出水分子比空氣粒子更緊密，能更快傳遞振動（水中聲速約為空氣的 4 倍以上）。"
+  },
+  {
+    "id": 8,
+    "sec": "Section A",
+    "svgType": "particles",
+    "q": "Why is sound unable to travel through a vacuum?",
+    "options": {
+      "A": "There are no particles to pass on vibrations.",
+      "B": "Sound travels too quickly.",
+      "C": "The pitch becomes too low."
+    },
+    "ans": "A",
+    "exp_en": "Sound needs matter (particles in solids, liquids, or gases) to pass vibrations; a vacuum has no particles.",
+    "exp_zh": "聲音需要物質粒子作為介質傳遞振動，真空中沒有粒子因此無法傳聲。"
+  },
+  {
+    "id": 9,
+    "sec": "Section A",
+    "svgType": "wave",
+    "q": "Lily hears music coming from the other side of a closed wooden door. What does this demonstrate?",
+    "options": {
+      "A": "Sound travels only through open spaces.",
+      "B": "Wood completely blocks sound.",
+      "C": "Sound can travel through solids."
+    },
+    "ans": "C",
+    "exp_en": "Just like knocking on a wooden table in Section A, sound vibrations can travel through solid wood.",
+    "exp_zh": "如同課文敲擊木桌的實驗，聲音可以穿過固體（木門）傳到另一側。"
+  },
+  {
+    "id": 10,
+    "sec": "Section A",
+    "svgType": "wave",
+    "q": "Which statement correctly describes sound?",
+    "options": {
+      "A": "It is a form of energy.",
+      "B": "It is a type of matter.",
+      "C": "It is a form of light."
+    },
+    "ans": "A",
+    "exp_en": "Sound is a form of energy carried by vibrations through matter, not matter or light itself.",
+    "exp_zh": "聲音是一種靠振動傳遞的能量形式，不是物質，也不是光。"
+  },
+  {
+    "id": 11,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchHigh",
+    "q": "A machine produces a sound that gradually becomes higher in pitch. How are its vibrations changing?",
+    "options": {
+      "A": "They are becoming weaker.",
+      "B": "They are becoming slower.",
+      "C": "They are becoming faster."
+    },
+    "ans": "C",
+    "exp_en": "Pitch depends on the speed of vibrations: faster vibrations produce a higher-pitched sound.",
+    "exp_zh": "音高取決於振動快慢；振動越來越快時，音高會升高。"
+  },
+  {
+    "id": 12,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchLow",
+    "q": "Three objects vibrate at different rates. Which produces the lowest note?",
+    "options": {
+      "A": "300 vibrations per second",
+      "B": "500 vibrations per second",
+      "C": "100 vibrations per second"
+    },
+    "ans": "C",
+    "exp_en": "Slower vibrations (fewer vibrations per second, 100/s) produce a lower-pitched note.",
+    "exp_zh": "每秒振動次數最少（100 次）代表振動最慢，音高最低。"
+  },
+  {
+    "id": 13,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchHigh",
+    "q": "Ben makes two sounds with the same volume but different pitches. What must be different?",
+    "options": {
+      "A": "The strength of vibrations",
+      "B": "The distance from the listener",
+      "C": "The speed of vibrations"
+    },
+    "ans": "C",
+    "exp_en": "Pitch depends on the speed of vibrations, whereas volume depends on the strength of vibrations.",
+    "exp_zh": "音高由「振動快慢」決定，音量由「振動強弱」決定；音量相同但音高不同，必是振動速度不同。"
+  },
+  {
+    "id": 14,
+    "sec": "Section B: Pitch",
+    "svgType": "string",
+    "q": "Two strings have the same thickness and tightness but different lengths. Which string will usually produce a higher note when plucked?",
+    "options": {
+      "A": "The shorter string",
+      "B": "The longer string",
+      "C": "Both produce the same note."
+    },
+    "ans": "A",
+    "exp_en": "As shown in the violin example in Chapter 7, shortening the vibrating string makes it vibrate faster and raises pitch.",
+    "exp_zh": "如同課文小提琴指按琴弦縮短振動長度的原理，較短的弦振動更快、音高較高。"
+  },
+  {
+    "id": 15,
+    "sec": "Section B: Pitch",
+    "svgType": "string",
+    "q": "Amy wants to make a lower note using a ruler hanging over the edge of a desk. What should she do?",
+    "options": {
+      "A": "Make the hanging part shorter.",
+      "B": "Make the hanging part longer.",
+      "C": "Press it more gently."
+    },
+    "ans": "B",
+    "exp_en": "A longer overhanging part vibrates more slowly, creating a lower-pitched sound (similar to the longest xylophone bar).",
+    "exp_zh": "尺伸出桌緣越長，振動越慢，音高越低（類似木琴最長音條）。"
+  },
+  {
+    "id": 16,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchHigh",
+    "q": "A musician plays two notes. The first note has faster vibrations than the second note. Which statement is correct?",
+    "options": {
+      "A": "The first note has a higher pitch.",
+      "B": "The second note has a higher pitch.",
+      "C": "The first note must be louder."
+    },
+    "ans": "A",
+    "exp_en": "Faster vibrations yield higher pitch; loudness depends on vibration strength, not speed alone.",
+    "exp_zh": "振動較快代表音高較高；音量大小取決於振動強弱，不一定較大聲。"
+  },
+  {
+    "id": 17,
+    "sec": "Section B: Pitch",
+    "svgType": "string",
+    "q": "A student makes an instrument using two identical tubes of different lengths. Which tube will generally produce a lower note when blown in the same way?",
+    "options": {
+      "A": "The shorter tube",
+      "B": "The longer tube",
+      "C": "Both produce the same note."
+    },
+    "ans": "B",
+    "exp_en": "As in the clarinet explanation in Chapter 7, changing tube/air-column length changes pitch; a longer tube gives a lower note.",
+    "exp_zh": "如同課文豎笛/單簧管改變管長會改變音高，較長的管子通常發出較低的音。"
+  },
+  {
+    "id": 18,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchHigh",
+    "q": "A sound changes from a deep note to a high note without becoming louder. Which property has changed?",
+    "options": {
+      "A": "Volume",
+      "B": "Pitch",
+      "C": "Strength of vibrations"
+    },
+    "ans": "B",
+    "exp_en": "Pitch is the highness or lowness of a sound, so moving from deep (low) to high is a change in pitch.",
+    "exp_zh": "音高指聲音的高低；從低沉轉為高亢改變的是「音高（Pitch）」。"
+  },
+  {
+    "id": 19,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchLow",
+    "q": "Which pair of words describes the pitch of a sound?",
+    "options": {
+      "A": "High and low",
+      "B": "Loud and quiet",
+      "C": "Strong and weak"
+    },
+    "ans": "A",
+    "exp_en": "Science Words define pitch as the amount of highness or lowness of a sound.",
+    "exp_zh": "課文 Science Words 定義 pitch 為聲音的高低（high / low）。"
+  },
+  {
+    "id": 20,
+    "sec": "Section B: Pitch",
+    "svgType": "pitchLow",
+    "q": "A vibrating object begins to vibrate more slowly, but the strength of its vibrations stays the same. What happens to its pitch?",
+    "options": {
+      "A": "It becomes louder.",
+      "B": "Its pitch becomes lower.",
+      "C": "Its pitch becomes higher."
+    },
+    "ans": "B",
+    "exp_en": "Slower vibrations lower the pitch, while unchanged vibration strength keeps volume steady.",
+    "exp_zh": "振動變慢會使音高降低；振動強度不變則音量維持相近。"
+  },
+  {
+    "id": 21,
+    "sec": "Section B: Volume",
+    "svgType": "volume",
+    "q": "Daniel taps a drum gently and then strikes it harder. What causes the second sound to be louder?",
+    "options": {
+      "A": "Stronger vibrations",
+      "B": "Slower vibrations",
+      "C": "Weaker vibrations"
+    },
+    "ans": "A",
+    "exp_en": "Striking harder creates stronger vibrations, which produces a louder sound (as in knocking on a door in Chapter 7).",
+    "exp_zh": "用力敲擊會產生更強的振動，因此聲音更大聲（呼應課文敲門實驗）。"
+  },
+  {
+    "id": 22,
+    "sec": "Section B: Volume",
+    "svgType": "meter",
+    "q": "A sound meter records three sounds. Which reading represents the quietest sound?",
+    "options": {
+      "A": "75 dB",
+      "B": "60 dB",
+      "C": "35 dB"
+    },
+    "ans": "C",
+    "exp_en": "Volume is measured in decibels (dB); 35 dB is the lowest reading and therefore the quietest.",
+    "exp_zh": "音量單位為分貝（dB），數值越小越安靜，35 dB 最安靜。"
+  },
+  {
+    "id": 23,
+    "sec": "Section B: Volume",
+    "svgType": "speaker",
+    "q": "Sarah turns down the volume of her music without changing the song. What happens to the vibrations produced by the speaker?",
+    "options": {
+      "A": "They become stronger.",
+      "B": "They become weaker.",
+      "C": "They become faster."
+    },
+    "ans": "B",
+    "exp_en": "Lower volume corresponds to weaker vibrations of the speaker.",
+    "exp_zh": "降低音量代表喇叭的振動變弱。"
+  },
+  {
+    "id": 24,
+    "sec": "Section B: Volume",
+    "svgType": "meter",
+    "q": "A student records Library: 30 dB, Classroom: 55 dB, Playground: 80 dB. What is she most likely investigating?",
+    "options": {
+      "A": "Temperature in different places",
+      "B": "Pitch of sounds in different places",
+      "C": "Volume of sounds in different places"
+    },
+    "ans": "C",
+    "exp_en": "Decibel (dB) readings from a sound meter measure the volume (loudness or quietness) of sounds.",
+    "exp_zh": "分貝計量測的是各地聲音的「音量（大小聲／喧嘩程度）」。"
+  },
+  {
+    "id": 25,
+    "sec": "Section B: Volume",
+    "svgType": "meter",
+    "q": "A student wants to compare the noise levels in three classrooms. Which method is most suitable?",
+    "options": {
+      "A": "Count the students.",
+      "B": "Record the sound meter readings.",
+      "C": "Measure the temperature."
+    },
+    "ans": "B",
+    "exp_en": "A sound meter measures sound volume in decibels objectively, as taught on page 114.",
+    "exp_zh": "課文第 114 頁說明可用分貝計（sound meter）客觀測量並比較音量。"
+  },
+  {
+    "id": 26,
+    "sec": "Section B: Volume",
+    "svgType": "volume",
+    "q": "Kevin plucks the same string twice. He wants the second sound to be quieter. What should he do?",
+    "options": {
+      "A": "Pluck the string more gently.",
+      "B": "Pluck the string more forcefully.",
+      "C": "Make the string shorter."
+    },
+    "ans": "A",
+    "exp_en": "Plucking gently produces weaker vibrations and a quieter sound; changing length mainly changes pitch.",
+    "exp_zh": "輕撥弦會讓振動變弱、音量變小；改變長度主要影響的是音高。"
+  },
+  {
+    "id": 27,
+    "sec": "Section B: Volume",
+    "svgType": "volume",
+    "q": "Two sounds have the same pitch, but Sound X is louder than Sound Y. What can we conclude about Sound X?",
+    "options": {
+      "A": "It has stronger vibrations.",
+      "B": "It has faster vibrations.",
+      "C": "It has weaker vibrations."
+    },
+    "ans": "A",
+    "exp_en": "At equal pitch, greater loudness means stronger vibrations.",
+    "exp_zh": "音高相同時，聲音較大代表振動較強。"
+  },
+  {
+    "id": 28,
+    "sec": "Section B: Volume",
+    "svgType": "meter",
+    "q": "A sound meter reading changes from 45 dB to 70 dB. What does this tell us?",
+    "options": {
+      "A": "The sound has a lower pitch.",
+      "B": "The sound has a higher pitch.",
+      "C": "The sound has become louder."
+    },
+    "ans": "C",
+    "exp_en": "A higher decibel reading (45 dB to 70 dB) means the sound volume has increased (louder).",
+    "exp_zh": "分貝數從 45 dB 升至 70 dB，表示音量變大（更吵／更大聲）。"
+  },
+  {
+    "id": 29,
+    "sec": "Noise Control",
+    "svgType": "foam",
+    "q": "Which material would be most suitable for covering the walls of a music practice room to absorb sound?",
+    "options": {
+      "A": "Thin metal sheets",
+      "B": "Hard glass panels",
+      "C": "Thick sound absorbing foam"
+    },
+    "ans": "C",
+    "exp_en": "Thick sound-absorbing foam reduces reflections and noise, whereas hard/thin surfaces reflect more sound.",
+    "exp_zh": "厚吸音泡棉能吸收聲波、減少反射；金屬與玻璃表面較硬，容易反射聲音。"
+  },
+  {
+    "id": 30,
+    "sec": "Noise Control",
+    "svgType": "foam",
+    "q": "Why do people use soundproofing materials in recording studios?",
+    "options": {
+      "A": "To reduce unwanted sounds",
+      "B": "To produce higher pitches",
+      "C": "To increase the speed of sound"
+    },
+    "ans": "A",
+    "exp_en": "Problem-based Learning (p. 115) notes soundproofing keeps unwanted noise out and controls noise around us.",
+    "exp_zh": "課文第 115 頁指出隔音材料可阻隔外界交通或施工等不需要的噪音。"
+  },
+  {
+    "id": 31,
+    "sec": "Part D: Investigation",
+    "svgType": "lab",
+    "q": "Students investigate how the length of a string affects its pitch. What should they change?",
+    "options": {
+      "A": "The thickness of the string",
+      "B": "The force used to pluck the string",
+      "C": "The length of the string"
+    },
+    "ans": "C",
+    "exp_en": "To test string length's effect on pitch fairly, vary only the length while keeping thickness and plucking force consistent.",
+    "exp_zh": "公平實驗中要改變測試的自變項（琴弦長度），厚度與撥弦力道應保持一致。"
+  },
+  {
+    "id": 32,
+    "sec": "Part D: Investigation",
+    "svgType": "lab",
+    "q": "Students investigate how the force used to strike a drum affects its volume. Which should they keep the same?",
+    "options": {
+      "A": "The force used to strike the drum",
+      "B": "The sound meter readings",
+      "C": "The distance from the sound meter"
+    },
+    "ans": "C",
+    "exp_en": "Keep the distance from the sound meter constant so distance does not distort volume measurements.",
+    "exp_zh": "測量音量時需固定與分貝計的距離，避免距離改變干擾結果。"
+  },
+  {
+    "id": 33,
+    "sec": "Part D: Investigation",
+    "svgType": "lab",
+    "q": "Object X (Fast, Weak), Object Y (Slow, Strong), Object Z (Slow, Weak). Which object produces a high-pitched but quiet sound?",
+    "options": {
+      "A": "Object X",
+      "B": "Object Y",
+      "C": "Object Z"
+    },
+    "ans": "A",
+    "exp_en": "Fast vibrations give high pitch; weak vibrations give quiet volume — matching Object X.",
+    "exp_zh": "振動快＝高音高，振動弱＝小音量，符合 Object X。"
+  },
+  {
+    "id": 34,
+    "sec": "Part D: Investigation",
+    "svgType": "foam",
+    "q": "A student places a ringing alarm clock inside a box lined with thick foam. The sound becomes quieter outside the box. Why?",
+    "options": {
+      "A": "Less sound reaches the listener.",
+      "B": "The alarm clock vibrates faster.",
+      "C": "The pitch of the alarm increases."
+    },
+    "ans": "A",
+    "exp_en": "Thick foam absorbs sound energy, so less sound passes outside to the listener.",
+    "exp_zh": "厚泡棉吸收了部分聲能，傳到外面的聲音減少，因此聽起來較小聲。"
+  }
+];
+    const SVGS = {
+      wave: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12H6L10 4L15 20L20 6L25 18L28 12H32" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      speaker: `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><path d="M4 10H9L16 5V21L9 16H4V10Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8"/><path d="M20 9C22 11 22 15 20 17M23 6C26 9.5 26 16.5 23 20" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      particles: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><circle cx="6" cy="12" r="2.5" fill="#4f46e5"/><circle cx="13" cy="8" r="2.5" fill="#6366f1"/><circle cx="17" cy="15" r="2.5" fill="#0ea5e9"/><circle cx="23" cy="10" r="2.5" fill="#4f46e5"/><circle cx="28" cy="14" r="2.5" fill="#0ea5e9"/></svg>`,
+      water: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 9C6 5 10 13 14 9C18 5 22 13 26 9C29 6 31 8 32 9" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round"/><path d="M2 16C6 12 10 20 14 16C18 12 22 20 26 16C29 13 31 15 32 16" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>`,
+      pitchHigh: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12C4 3 6 3 8 12C10 21 12 21 14 12C16 3 18 3 20 12C22 21 24 21 26 12C28 3 30 3 32 12" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/></svg>`,
+      pitchLow: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12C7 3 12 3 17 12C22 21 27 21 32 12" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      string: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><line x1="3" y1="6" x2="31" y2="6" stroke="#64748b" stroke-width="1.8"/><line x1="3" y1="12" x2="23" y2="12" stroke="#4f46e5" stroke-width="2.4"/><line x1="3" y1="18" x2="15" y2="18" stroke="#0ea5e9" stroke-width="2.8"/></svg>`,
+      volume: `<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M2 12L7 4L13 20L19 2L25 22L30 12" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      meter: `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><rect x="7" y="4" width="16" height="19" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><rect x="10" y="7" width="10" height="5" rx="1" fill="#a7f3d0"/><circle cx="15" cy="17" r="2.2" fill="#059669"/></svg>`,
+      foam: `<svg width="32" height="24" viewBox="0 0 32 24" fill="none"><rect x="4" y="5" width="24" height="14" rx="3" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/><circle cx="10" cy="10" r="1.5" fill="#4f46e5"/><circle cx="16" cy="14" r="1.5" fill="#4f46e5"/><circle cx="22" cy="10" r="1.5" fill="#4f46e5"/></svg>`,
+      lab: `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><path d="M12 4H18M13 4V11L7 21H23L17 11V4" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    const state = {}; // qId -> pickedKey
+    let currentFilter = 'ALL';
+    let seconds = 0;
+    const timer = setInterval(() => {
+      if (Object.keys(state).length < QUESTIONS.length) {
+        seconds++;
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        document.getElementById('timerBadge').textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    function setFilter(sec, el) {
+      currentFilter = sec;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function updateHUD() {
+      const answered = Object.keys(state).length;
+      const ok = Object.entries(state).filter(([id, k]) => QUESTIONS.find(q => q.id == id).ans === k).length;
+      const bad = answered - ok;
+      document.getElementById('progBadge').textContent = `進度：${answered} / ${QUESTIONS.length}`;
+      document.getElementById('okBadge').textContent = `答對：${ok}`;
+      document.getElementById('badBadge').textContent = `答錯：${bad}`;
+      document.getElementById('progressFill').style.width = `${(answered / QUESTIONS.length) * 100}%`;
+
+      const banner = document.getElementById('summaryBanner');
+      if (answered === QUESTIONS.length) {
+        const pct = Math.round((ok / QUESTIONS.length) * 100);
+        document.getElementById('summaryScore').textContent = `${ok} / ${QUESTIONS.length} (${pct}%)`;
+        document.getElementById('summaryDetail').textContent = `作答時間：${document.getElementById('timerBadge').textContent}`;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function answer(qId, key) {
+      if (state[qId]) return;
+      state[qId] = key;
+      const item = QUESTIONS.find(q => q.id === qId);
+      const isOk = key === item.ans;
+      const card = document.getElementById(`card-${qId}`);
+      card.classList.add(isOk ? 'is-correct' : 'is-wrong');
+
+      ['A', 'B', 'C'].forEach(k => {
+        const btn = document.getElementById(`opt-${qId}-${k}`);
+        btn.disabled = true;
+        if (k === item.ans) btn.classList.add('correct');
+        else if (k === key) btn.classList.add('wrong');
+        else btn.classList.add('dimmed');
+      });
+
+      const fb = document.getElementById(`fb-${qId}`);
+      fb.className = `feedback show ${isOk ? 'ok' : 'bad'}`;
+      fb.innerHTML = `
+        <div class="fb-title">${isOk ? '✓ 答對了！Correct' : `✗ 答錯了，正確答案是 ${item.ans}`}</div>
+        <div class="exp-en"><strong>EN:</strong> ${item.exp_en}</div>
+        <div class="exp-zh"><strong>中文：</strong>${item.exp_zh}</div>
+      `;
+      updateHUD();
+    }
+
+    function render() {
+      const grid = document.getElementById('quizGrid');
+      grid.innerHTML = '';
+      const list = currentFilter === 'ALL' ? QUESTIONS : QUESTIONS.filter(q => q.sec === currentFilter);
+      list.forEach(item => {
+        const picked = state[item.id];
+        const card = document.createElement('article');
+        card.className = 'q-card' + (picked ? (picked === item.ans ? ' is-correct' : ' is-wrong') : '');
+        card.id = `card-${item.id}`;
+        const opts = Object.entries(item.options).map(([k, v]) => {
+          let cls = 'opt-btn';
+          if (picked) {
+            if (k === item.ans) cls += ' correct';
+            else if (k === picked) cls += ' wrong';
+            else cls += ' dimmed';
+          }
+          return `<button type="button" class="${cls}" id="opt-${item.id}-${k}" ${picked ? 'disabled' : ''} onclick="answer(${item.id}, '${k}')">
+            <span class="opt-key">${k}</span><span>${v}</span>
+          </button>`;
+        }).join('');
+        const fbShow = picked ? `show ${picked === item.ans ? 'ok' : 'bad'}` : '';
+        const fbHtml = picked ? `
+          <div class="fb-title">${picked === item.ans ? '✓ 答對了！Correct' : `✗ 答錯了，正確答案是 ${item.ans}`}</div>
+          <div class="exp-en"><strong>EN:</strong> ${item.exp_en}</div>
+          <div class="exp-zh"><strong>中文：</strong>${item.exp_zh}</div>
+        ` : '';
+        card.innerHTML = `
+          <div class="q-head">
+            <span class="q-meta">Q${item.id} · ${item.sec}</span>
+            <div class="q-svg-wrap" aria-hidden="true">${SVGS[item.svgType] || SVGS.wave}</div>
+          </div>
+          <p class="q-text">${item.q}</p>
+          <div class="options">${opts}</div>
+          <div class="feedback ${fbShow}" id="fb-${item.id}">${fbHtml}</div>
+        `;
+        grid.appendChild(card);
+      });
+      updateHUD();
+    }
+
+    function resetQuiz() {
+      Object.keys(state).forEach(k => delete state[k]);
+      seconds = 0;
+      document.getElementById('timerBadge').textContent = '00:00';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    render();
+  </script>
+</body>
+</html>
